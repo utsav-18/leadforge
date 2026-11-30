@@ -1,0 +1,133 @@
+# LeadForge Project Context
+
+LeadForge is the internal lead-generation and freelance-project operations platform for a three-developer team. LeadForge temporarily uses this project name; no agency name has been decided.
+
+## Product vision
+
+Find businesses that may need websites or digital services, determine priority, generate relevant outreach and demos, manage follow-up conversations, and convert interested prospects into freelance projects.
+
+The system is intended to reduce repetitive research and preparation while keeping humans responsible for approvals, relationship management, negotiation and project delivery.
+
+## Confirmed business objective
+
+- The application is for internal team use only.
+- It is not being developed as a SaaS product.
+- It must not support subscriptions, customer plans, customer billing, multi-tenancy, public onboarding, reselling or white-labeling.
+- The target users are the three internal developers.
+- The agency name remains unspecified.
+
+## Problem statement
+
+Freelancers spend substantial time discovering businesses, checking whether they need digital help, collecting consistent information, writing personalized messages and tracking follow-ups. LeadForge organizes this work and creates reusable operational assistance without removing human judgment.
+
+## End-to-end workflow
+
+1. **Find:** discover businesses through supported public sources.
+2. **Filter:** remove duplicates, exclude do-not-contact records and identify potential service needs.
+3. **Enrich:** collect available business and website information.
+4. **Score:** rank leads using transparent, documented signals.
+5. **Personalise:** prepare AI-assisted messages based on validated business context.
+6. **Generate demos:** create sample pages or niche templates for selected businesses.
+7. **Outreach:** send approved email or use a human-controlled WhatsApp workflow.
+8. **Follow up:** schedule reminders, detect supported replies and stop on response or opt-out.
+9. **Close:** track interested prospects, conversations, proposals and projects.
+
+## Target features
+
+| Area | Feature intent |
+|---|---|
+| Discovery | Search configuration, source jobs, business collection, deduplication and CSV export |
+| Intelligence | Website and review analysis, enrichment, lead signals and priority scoring |
+| Personalisation | Language-aware, business-specific message drafts with human review |
+| Demos | Reusable templates, generated content, previews, screenshots and controlled deployment |
+| Outreach | Gmail integration, WhatsApp-assisted sending, history and follow-up scheduling |
+| Operations | Telegram alerts, analytics, do-not-contact records, opt-outs and project tracking |
+
+## MVP scope
+
+The MVP is documented in [MVP_SCOPE.md](docs/product/MVP_SCOPE.md) and follows six phases: foundation, discovery, intelligence, AI personalisation, outreach and demo generation. Improvement work follows only after these phases are stable.
+
+## Planned architecture
+
+- Next.js web application and Route Handlers
+- Supabase PostgreSQL, Auth and Storage
+- Shared feature modules and integrations through a modular monorepo
+- Separate worker service only when long-running jobs require isolation
+- Central AI provider service
+- External discovery and outreach adapters
+
+The architecture is planned. No components are operational in this repository today.
+
+## Confirmed planned technologies
+
+- Next.js App Router, TypeScript, Tailwind CSS and shadcn/ui
+- Supabase, PostgreSQL and Supabase Auth
+- Apify and official APIs; Playwright only where permitted
+- OpenAI or Claude
+- Gmail API
+- Official Meta WhatsApp Cloud API
+- Vercel for web hosting
+
+## Open technology decisions
+
+- Job queue provider: Trigger.dev, Inngest or BullMQ with Redis
+- AI provider: OpenAI or Claude
+- Worker host: VPS, Railway or Render, if needed
+- Demo deployment: Vercel or Cloudflare Pages
+- Monitoring details and alert routing
+- Initial database relationship details
+
+## Data flow
+
+Public source and API results enter discovery jobs, are normalized and deduplicated, and then become proposed lead records. Enrichment and AI services add signals and drafts. Outreach events and replies update campaign history. The web dashboard reads the same team-owned records and presents human actions.
+
+## Automation boundaries
+
+Likely automated: collection, normalization, enrichment, scoring, draft generation, scheduling and notifications.
+
+Human-controlled: search approval, lead qualification, message review and sending, WhatsApp sending where appropriate, negotiations, proposal approval and project delivery.
+
+Generated demos must be clearly labeled sample designs and must not be presented as an official website belonging to the business.
+
+## Privacy and safeguards
+
+- Collect only necessary business information.
+- Prefer official APIs and respect source terms.
+- Avoid bulk personal-profile scraping.
+- Maintain do-not-contact records and opt-outs.
+- Respect unsubscribe and STOP requests.
+- Support deletion and data correction workflows.
+- Protect API credentials and limit logging.
+- Use least-privilege integration permissions.
+- Use outreach limits appropriate to the source and campaign.
+
+These are engineering safeguards, not a completed legal-compliance certification.
+
+## Success metrics
+
+Use operational outcomes, not speculative SaaS metrics:
+
+- Qualified leads found per team effort hour
+- Percentage of leads passing deduplication and relevance checks
+- Enrichment completion quality
+- Human approval and send rates
+- Reply and interested-prospect rates
+- Time from discovery to first human follow-up
+- Demo-to-conversation and prospect-to-project conversion
+
+## Implementation status
+
+**Current:** repository foundation and documentation.
+
+**Not implemented:** application code, database migrations, authentication, source integrations, AI, outreach, jobs, demos or deployment.
+
+## Deferred possibilities
+
+- Deeper campaign analytics
+- Self-learning scoring based on team outcomes
+- Additional source integrations
+- Expanded reply detection
+- Proposal and project workflow improvements
+- Razorpay payment links for actual freelance project payments
+
+Deferred items must not be built without a future decision and must not imply SaaS behavior.

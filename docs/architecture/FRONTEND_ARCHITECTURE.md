@@ -1,0 +1,23 @@
+# Frontend Architecture
+
+The planned frontend is a Next.js App Router application in `apps/web`, using TypeScript, Tailwind CSS and shadcn/ui.
+
+## Structure
+
+- Route pages render feature-oriented dashboards and detail views.
+- Server components and server actions may read team-owned data.
+- Route Handlers expose stable APIs for browser and integration use.
+- Feature modules own discovery, intelligence, outreach and demo UI.
+- Shared UI components belong in a shared package only after reuse is demonstrated.
+
+## Required UI states
+
+Every asynchronous workflow needs loading, empty, success and error states. Invalid provider or API responses must not appear as successful feature results.
+
+## Accessibility
+
+Use semantic controls, labels, keyboard support and visible focus states. Demo previews and message editors must remain usable at desktop and mobile widths.
+
+## Internal scope
+
+The UI is for three internal users. It must not include customer onboarding, plan selection, tenant switching or public SaaS settings.
