@@ -8,6 +8,12 @@ Use a reviewed public-page observation boundary with network isolation, timeouts
 
 Provide frontend, backend, AI, automation, database integration, local fixture tests and documentation. Acceptance requires denied access, stale-edit handling, terminal states, safe unavailable observations, repeatable score breakdowns, malformed AI output handling, and an end-to-end fixture analysis. Follow [testing strategy](../development/TESTING_STRATEGY.md). Report files, migration order, test results and unresolved questions. Use no live provider credentials or hosted schema changes without separate approval.
 
+## Shared implementation prerequisites
+
+Apply `supabase/migrations/20261130000200_phase2_shared_foundation.sql` to the local stack. Use `getActiveMemberContext` in `apps/web/src/features/auth/server/membership.ts` for routes and `apps/web/src/lib/phase2/api-errors.ts` for typed failures.
+
+Use the analysis, evidence, score and transition validators in `packages/shared/phase2/schemas.ts`, the AI seam in `packages/ai/structured-output.ts` and the deterministic `packages/ai/mock-provider.ts`. Use `apps/web/src/test/phase2-fixtures.ts` for leads and evidence and `apps/web/src/test/phase2-helpers.ts` for deterministic retries. Enqueue `intelligence.analyze` through `apps/web/src/lib/phase2/jobs.ts` with an open lead ID. Use `phase2_transition_lead` with the observed lead timestamp and explicit manual-contact acknowledgement when needed. Score and evidence writes remain gated until Intelligence introduces a reviewed transactional provenance boundary.
+
 ## Implementation checkpoints
 
 1. Build protected lead and business views, filters, score breakdown and evidence history. Own `apps/web/src/app/(protected)/{leads,businesses}/` and `apps/web/src/app/api/{leads,businesses}/` except the agreed Outreach leaf routes.

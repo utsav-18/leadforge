@@ -169,6 +169,9 @@ export type Database = {
           lead_id: string | null;
           metadata: NonNullable<Json>;
           origin: string;
+          request_id: string | null;
+          resource_id: string | null;
+          version: number;
         };
         ComputedFields: never;
         Insert: {
@@ -179,6 +182,9 @@ export type Database = {
           lead_id?: string | null;
           metadata?: NonNullable<Json>;
           origin: string;
+          request_id?: string | null;
+          resource_id?: string | null;
+          version?: number;
         };
         Update: {
           actor_id?: string | null;
@@ -188,6 +194,9 @@ export type Database = {
           lead_id?: string | null;
           metadata?: NonNullable<Json>;
           origin?: string;
+          request_id?: string | null;
+          resource_id?: string | null;
+          version?: number;
         };
         Relationships: [
           {
@@ -307,6 +316,69 @@ export type Database = {
           },
         ];
       };
+      phase2_jobs: {
+        Row: {
+          actor_id: string | null;
+          attempt: number;
+          available_at: string;
+          created_at: string;
+          finished_at: string | null;
+          id: string;
+          idempotency_key: string;
+          kind: string;
+          lease_expires_at: string | null;
+          lease_id: string | null;
+          request_id: string;
+          requested_start: string | null;
+          resource_id: string;
+          safe_error: string | null;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          actor_id?: string | null;
+          attempt?: number;
+          available_at?: string;
+          created_at?: string;
+          finished_at?: string | null;
+          id?: string;
+          idempotency_key: string;
+          kind: string;
+          lease_expires_at?: string | null;
+          lease_id?: string | null;
+          request_id: string;
+          requested_start?: string | null;
+          resource_id: string;
+          safe_error?: string | null;
+          status?: string;
+        };
+        Update: {
+          actor_id?: string | null;
+          attempt?: number;
+          available_at?: string;
+          created_at?: string;
+          finished_at?: string | null;
+          id?: string;
+          idempotency_key?: string;
+          kind?: string;
+          lease_expires_at?: string | null;
+          lease_id?: string | null;
+          request_id?: string;
+          requested_start?: string | null;
+          resource_id?: string;
+          safe_error?: string | null;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "phase2_jobs_actor_id_fkey";
+            columns: ["actor_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profiles: {
         Row: {
           created_at: string;
@@ -337,7 +409,76 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      phase2_admit_lead: {
+        Args: { p_business_id: string; p_campaign_id?: string };
+        Returns: {
+          assigned_to: string | null;
+          business_id: string;
+          campaign_id: string | null;
+          created_at: string;
+          id: string;
+          notes: string | null;
+          score: number | null;
+          stage: Database["public"]["Enums"]["lead_stage"];
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "leads";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      phase2_enqueue_job: {
+        Args: {
+          p_idempotency_key: string;
+          p_kind: string;
+          p_not_before?: string;
+          p_request_id: string;
+          p_resource_id: string;
+        };
+        Returns: {
+          id: string;
+          kind: string;
+          resource_id: string;
+          status: string;
+        }[];
+      };
+      phase2_get_job: {
+        Args: { p_job_id: string };
+        Returns: {
+          id: string;
+          kind: string;
+          resource_id: string;
+          status: string;
+        }[];
+      };
+      phase2_transition_lead: {
+        Args: {
+          p_expected_updated_at: string;
+          p_lead_id: string;
+          p_manual_contact?: boolean;
+          p_request_id: string;
+          p_stage: Database["public"]["Enums"]["lead_stage"];
+        };
+        Returns: {
+          assigned_to: string | null;
+          business_id: string;
+          campaign_id: string | null;
+          created_at: string;
+          id: string;
+          notes: string | null;
+          score: number | null;
+          stage: Database["public"]["Enums"]["lead_stage"];
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "leads";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
     };
     Enums: {
       campaign_status: "draft" | "active" | "paused" | "completed" | "archived";

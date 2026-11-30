@@ -22,16 +22,30 @@ export async function getActiveProfile(client: ServerClient, userId: string) {
   return profile.success ? profile.data : null;
 }
 
-export const requireMember = cache(async () => {
-  await connection();
+export const getActiveMemberContext = cache(async () => {
   const client = await createServerSupabaseClient();
-  if (!client) redirect("/login");
+  if (!client) return { ok: false, code: "UNAUTHENTICATED" } as const;
 
   const { data, error } = await client.auth.getUser();
-  if (error || !data.user) redirect("/login");
+  if (error || !data.user) return { ok: false, code: "UNAUTHENTICATED" } as const;
 
   const profile = await getActiveProfile(client, data.user.id);
-  if (!profile) redirect("/login?access=denied");
+  if (!profile) return { ok: false, code: "INACTIVE_MEMBER" } as const;
 
-  return { displayName: profile.display_name, email: data.user.email };
+  return {
+    ok: true,
+    client,
+    actorId: data.user.id,
+    displayName: profile.display_name,
+    email: data.user.email,
+  } as const;
+});
+
+export const requireMember = cache(async () => {
+  await connection();
+  const member = await getActiveMemberContext();
+  if (!member.ok) {
+    redirect(member.code === "INACTIVE_MEMBER" ? "/login?access=denied" : "/login");
+  }
+  return { displayName: member.displayName, email: member.email };
 });

@@ -8,6 +8,12 @@ Coordinate creation of discovery tables and identity mappings through the migrat
 
 Provide frontend, backend, AI, automation, database integration, local fixture tests and documentation. Acceptance requires loading, empty, error and success states; authorization failures; duplicate identities and shared phone coverage; safe retry and reconciliation; and a local browser walkthrough with fake candidates. Follow [testing strategy](../development/TESTING_STRATEGY.md). Report files, migration order, test results, provider prerequisites and unresolved questions. Use no live credentials, paid services, hosted database changes or outreach operations without separate approval.
 
+## Shared implementation prerequisites
+
+Apply `supabase/migrations/20261130000200_phase2_shared_foundation.sql` to the local stack. Use `getActiveMemberContext` in `apps/web/src/features/auth/server/membership.ts` for routes and `apps/web/src/lib/phase2/api-errors.ts` for typed failures.
+
+Use `packages/shared/phase2/contracts.ts` and `schemas.ts` for campaign, identity and run DTOs. Use `packages/integrations/phase2/discovery.ts` and `packages/ai/mock-provider.ts` for offline discovery and keyword output. Take synthetic businesses and candidate fixtures from `apps/web/src/test/phase2-fixtures.ts` and use `apps/web/src/test/phase2-helpers.ts` for fake time and job retries. Enqueue `discovery.run` through `apps/web/src/lib/phase2/jobs.ts` with the active campaign ID. Use `phase2_admit_lead` for controlled admission after the foundation migration. Keep provider reconciliation and any new resource persistence in the Discovery slice.
+
 ## Implementation checkpoints
 
 1. Build protected Discovery pages and filters with shared UI and synthetic candidates. Own `apps/web/src/app/(protected)/discovery/` and `apps/web/src/app/api/{campaigns,discovery-runs}/`.

@@ -8,6 +8,12 @@ Require explicit human approval of the exact content version, channel and recipi
 
 Provide frontend, backend, AI, automation, database integration, local fixture tests and documentation. Acceptance requires blocked suppressed recipients, invalidated stale approval, one send intent under retries, cancellation after opt-out, safe uncertain outcomes, and a fixture walkthrough from AI draft to fake delivery. Follow [testing strategy](../development/TESTING_STRATEGY.md). Report files, migration order, test results and unresolved questions. Do not send to real prospects, enable unattended or bulk delivery, add vendor accounts or change hosted Supabase without approval.
 
+## Shared implementation prerequisites
+
+Apply `supabase/migrations/20261130000200_phase2_shared_foundation.sql` to the local stack. Use `getActiveMemberContext` in `apps/web/src/features/auth/server/membership.ts` for routes and `apps/web/src/lib/phase2/api-errors.ts` for typed failures.
+
+Use the draft, approval and delivery DTOs in `packages/shared/phase2/contracts.ts` and their validators in `schemas.ts`. Use `packages/ai/mock-provider.ts` and the fake adapter in `packages/integrations/phase2/delivery.ts` with the draft and approval fixtures in `apps/web/src/test/phase2-fixtures.ts`. Use `apps/web/src/test/phase2-helpers.ts` for deterministic retry tests. Enqueue `outreach.remind` through `apps/web/src/lib/phase2/jobs.ts` with an open lead ID. Delivery execution stays gated until an approved Outreach migration adds persistent approval and suppression checks.
+
 ## Implementation checkpoints
 
 1. Build protected drafts, approvals, preview, history and outcomes. Own `apps/web/src/app/(protected)/outreach/`, `apps/web/src/app/api/outreach/`, and `apps/web/src/app/api/leads/[id]/{outreach-drafts,follow-ups,outreach-history}/`.

@@ -34,6 +34,8 @@ To exercise real sign-in and logout, provision disposable active and inactive de
 
 ## Phase 2 proposed coverage
 
+The shared foundation uses `apps/web/src/test/phase2-fixtures.ts` for synthetic resources and `phase2-helpers.ts` for the fake clock and runner. Unit tests live beside the Phase 2 web helpers. The database role and lease regression suite is `supabase/tests/database/phase2_shared_foundation.test.sql`. Use disposable local stacks for replay and upgrade tests.
+
 - Publish a versioned fixture pack after the [contracts](../api/PHASE_2_CONTRACTS.md) are approved. Each slice seeds only its own state and uses synthetic DTOs for unfinished dependencies. CI uses an injected clock, an in-process runner and fake providers.
 - Discovery tests should cover source field rights, malformed candidates, duplicate identities, shared phones, retries after partial failure, and result provenance. Intelligence tests should cover blocked fetches, bounded observations, provenance, explainable score versions and stale transitions. Outreach tests should cover the exact version and destination of an approval, suppression races, duplicate jobs, uncertain sends, reminder cancellation and disabled live delivery.
 - Extend pgTAP on disposable local Supabase for fresh replay and Phase 1 upgrade. Add authenticated route tests and one fixture-driven Chromium walkthrough per slice. The integration walkthrough runs A → B → C with no external calls. Production canaries need separate approval and must use owned recipients.
