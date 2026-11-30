@@ -2,6 +2,8 @@
 
 Phase 1 adds private login and a protected dashboard to the Next.js app. Proxy refreshes Supabase SSR cookies. The server checks the Auth user and the active profile before loading protected data. The diagram shows future integrations and workflows.
 
+The [Phase 2 plan](../development/PHASE_2_PLAN.md) proposes three vertical slices sharing versioned API, job and event contracts backed by PostgreSQL. Provider and hosting choices require review. Use the [shared contracts](../api/PHASE_2_CONTRACTS.md) and [migration plan](../database/PHASE_2_MIGRATION_PLAN.md) when reviewing the proposed boundaries.
+
 ```mermaid
 flowchart TD
   U[Internal team dashboard] --> W[LeadForge Web Application]

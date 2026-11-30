@@ -8,6 +8,14 @@ Find businesses that may need websites or digital services, determine priority, 
 
 The system is intended to reduce repetitive research and preparation while keeping humans responsible for approvals, relationship management, negotiation and project delivery.
 
+## Developer and agent navigation
+
+- [Team and confirmed module owners](TEAM.md) and [definition of done](AGENTS.md#testing-and-definition-of-done)
+- [System architecture](docs/architecture/SYSTEM_ARCHITECTURE.md), [database structure](docs/database/DATABASE_SCHEMA.md) and [security](SECURITY.md)
+- [Phase 2 plan](docs/development/PHASE_2_PLAN.md), [shared foundation design](docs/development/PHASE_2_SHARED_FOUNDATION.md) and [shared contracts](docs/api/PHASE_2_CONTRACTS.md)
+- [Migration plan](docs/database/PHASE_2_MIGRATION_PLAN.md), [provider decisions](docs/decisions/PHASE_2_PROVIDER_EVALUATION.md), [onboarding](docs/development/DEVELOPMENT_SETUP.md) and [testing](docs/development/TESTING_STRATEGY.md)
+- [Git workflow](docs/development/GIT_WORKFLOW.md) and [coding-agent prompts](docs/README.md#phase-2a-planning)
+
 ## Confirmed business objective
 
 - The application is for internal team use only.
@@ -52,26 +60,26 @@ The MVP is documented in [MVP_SCOPE.md](docs/product/MVP_SCOPE.md) and starts wi
 - Next.js web application and Route Handlers
 - Supabase PostgreSQL, Auth and Storage
 - Shared feature modules and integrations through a modular monorepo
-- Separate worker service only when long-running jobs require isolation
+- Modular monolith with in-process test jobs. A separate worker remains conditional on an approved operational need.
 - Central AI provider service
 - External discovery and outreach adapters
 
 The Next.js application and Phase 1 Supabase integration are implemented. The production Supabase database is deployed. Deployment of the web application to an HTTPS origin is future work.
 
-## Confirmed planned technologies
+## Foundation technologies and provider candidates
 
 - Next.js App Router, TypeScript, Tailwind CSS and shadcn/ui
 - Supabase, PostgreSQL and Supabase Auth
 - Apify and official APIs; Playwright only where permitted
-- OpenAI or Claude
+- OpenAI, Claude and Gemini are future provider candidates
 - Gmail API
 - Official Meta WhatsApp Cloud API
-- Vercel for web hosting
+- Commercially permitted HTTPS hosting remains an open decision
 
 ## Open technology decisions
 
 - Job queue provider: Trigger.dev, Inngest or BullMQ with Redis
-- AI provider: OpenAI or Claude
+- AI provider: OpenAI, Claude or Gemini. Start with deterministic mocks.
 - Worker host: VPS, Railway or Render, if needed
 - Demo deployment: Vercel or Cloudflare Pages
 - Monitoring details and alert routing
@@ -117,7 +125,7 @@ Use operational outcomes, not speculative SaaS metrics:
 
 ## Implementation status
 
-Phase 1 extends the runnable Next.js foundation with private Supabase Auth, active profiles, a protected dashboard, shared PostgreSQL migrations, RLS and local database tests. The public welcome and health endpoints remain available. All three developer profiles are active in production. See the [Phase 1 handoff](docs/development/PHASE_1_HANDOFF.md) for hosted verification and rollout checks. Discovery, scoring, AI, outreach, jobs and demos are future work.
+Phase 1 extends the runnable Next.js foundation with private Supabase Auth, active profiles, a protected dashboard, shared PostgreSQL migrations, RLS and local database tests. The public welcome and health endpoints remain available. All three developer profiles are active in production. See the [Phase 1 handoff](docs/development/PHASE_1_HANDOFF.md) for hosted verification and rollout checks. The team reports individual hosted sign-ins verified for all three developers. Phase 2A is planning only. Discovery, scoring, AI, outreach, jobs and demos remain future work.
 
 ## Deferred possibilities
 

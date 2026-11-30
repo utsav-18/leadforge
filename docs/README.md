@@ -11,6 +11,15 @@ This index organizes project context, implementation plans and engineering conve
 - [Database schema](database/DATABASE_SCHEMA.md)
 - [Development setup](development/DEVELOPMENT_SETUP.md)
 
+## Phase 2A planning
+
+- [Implementation plan and ownership](development/PHASE_2_PLAN.md)
+- [Shared foundation design](development/PHASE_2_SHARED_FOUNDATION.md) and [foundation execution prompt](ai-agents/PHASE_2_SHARED_FOUNDATION_PROMPT.md)
+- [Shared API and worker contracts](api/PHASE_2_CONTRACTS.md)
+- [Forward migration plan](database/PHASE_2_MIGRATION_PLAN.md)
+- [Provider evaluation](decisions/PHASE_2_PROVIDER_EVALUATION.md)
+- Coding-agent prompts for [Discovery](ai-agents/PHASE_2_DISCOVERY_PROMPT.md), [Intelligence](ai-agents/PHASE_2_INTELLIGENCE_PROMPT.md), and [Outreach](ai-agents/PHASE_2_OUTREACH_PROMPT.md)
+
 ## Product
 
 - [Product overview](product/PRODUCT_OVERVIEW.md)

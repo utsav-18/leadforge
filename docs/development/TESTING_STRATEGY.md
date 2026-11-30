@@ -31,3 +31,9 @@ Playwright starts Next.js directly on loopback port `3100` and uses a separate b
 ### Local authenticated browser tests
 
 To exercise real sign-in and logout, provision disposable active and inactive developer accounts in local Supabase and configure `apps/web/.env.local`. Run `pnpm test:e2e` with `LEADFORGE_E2E_ACTIVE_EMAIL`, `LEADFORGE_E2E_INACTIVE_EMAIL`, and `LEADFORGE_E2E_PASSWORD` set in the test process. Both test accounts use this fixture password. The live browser tests skip without fixture credentials. Use local test accounts and keep the values out of Git.
+
+## Phase 2 proposed coverage
+
+- Publish a versioned fixture pack after the [contracts](../api/PHASE_2_CONTRACTS.md) are approved. Each slice seeds only its own state and uses synthetic DTOs for unfinished dependencies. CI uses an injected clock, an in-process runner and fake providers.
+- Discovery tests should cover source field rights, malformed candidates, duplicate identities, shared phones, retries after partial failure, and result provenance. Intelligence tests should cover blocked fetches, bounded observations, provenance, explainable score versions and stale transitions. Outreach tests should cover the exact version and destination of an approval, suppression races, duplicate jobs, uncertain sends, reminder cancellation and disabled live delivery.
+- Extend pgTAP on disposable local Supabase for fresh replay and Phase 1 upgrade. Add authenticated route tests and one fixture-driven Chromium walkthrough per slice. The integration walkthrough runs A → B → C with no external calls. Production canaries need separate approval and must use owned recipients.
