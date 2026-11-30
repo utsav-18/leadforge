@@ -1,6 +1,6 @@
 # System Architecture
 
-The following is a conceptual architecture. Components do not exist until implementation is approved.
+The following is the target architecture. The Next.js application and health endpoint exist; external and business modules remain planned.
 
 ```mermaid
 flowchart TD

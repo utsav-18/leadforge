@@ -69,11 +69,12 @@ scripts/            Planned repository tooling
 
 ## Current status
 
-This repository contains the engineering foundation and documentation only. It has no application code, database migrations, credentials, configured integrations or installed dependencies.
+The repository now contains a runnable Phase 0 Next.js foundation and documentation. It has no database migrations, credentials or configured external integrations.
 
 Current limitations:
 
-- No feature is implemented.
+- The welcome page and typed `/api/health` endpoint are implemented.
+- Lead discovery, intelligence, outreach and demo features are not implemented.
 - The background job provider is unselected.
 - The AI provider and model policy are unselected.
 - Supabase, Gmail, WhatsApp and demo deployment are not connected.

@@ -2,6 +2,8 @@
 
 The planned frontend is a Next.js App Router application in `apps/web`, using TypeScript, Tailwind CSS and shadcn/ui.
 
+Phase 0 includes the Next.js App Router, strict TypeScript configuration, Tailwind CSS, shadcn/ui foundation, a minimal welcome page and no business feature modules.
+
 ## Structure
 
 - Route pages render feature-oriented dashboards and detail views.

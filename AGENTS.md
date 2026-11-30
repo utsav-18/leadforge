@@ -123,3 +123,12 @@ A change is done when requested behavior works, relevant tests pass, no unrelate
 8. Run relevant checks.
 9. Update documentation.
 10. Report modified files, decisions, tests and remaining questions.
+
+## Phase 0 commands
+
+- `pnpm dev` starts the Next.js application.
+- `pnpm build` creates the production build.
+- `pnpm lint` runs ESLint.
+- `pnpm typecheck` runs strict TypeScript checks.
+- `pnpm test` runs Vitest unit tests.
+- `pnpm test:e2e` runs the Playwright Chromium smoke test.

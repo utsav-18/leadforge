@@ -1,6 +1,6 @@
 # Environment Variables
 
-No environment variables or credentials are configured in this repository foundation.
+Phase 0 requires no environment variables. `.env.example` is tracked as a safe template and contains no values.
 
 ## Required categories
 

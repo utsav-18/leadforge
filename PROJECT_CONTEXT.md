@@ -34,14 +34,14 @@ Freelancers spend substantial time discovering businesses, checking whether they
 
 ## Target features
 
-| Area | Feature intent |
-|---|---|
-| Discovery | Search configuration, source jobs, business collection, deduplication and CSV export |
-| Intelligence | Website and review analysis, enrichment, lead signals and priority scoring |
-| Personalisation | Language-aware, business-specific message drafts with human review |
-| Demos | Reusable templates, generated content, previews, screenshots and controlled deployment |
-| Outreach | Gmail integration, WhatsApp-assisted sending, history and follow-up scheduling |
-| Operations | Telegram alerts, analytics, do-not-contact records, opt-outs and project tracking |
+| Area            | Feature intent                                                                         |
+| --------------- | -------------------------------------------------------------------------------------- |
+| Discovery       | Search configuration, source jobs, business collection, deduplication and CSV export   |
+| Intelligence    | Website and review analysis, enrichment, lead signals and priority scoring             |
+| Personalisation | Language-aware, business-specific message drafts with human review                     |
+| Demos           | Reusable templates, generated content, previews, screenshots and controlled deployment |
+| Outreach        | Gmail integration, WhatsApp-assisted sending, history and follow-up scheduling         |
+| Operations      | Telegram alerts, analytics, do-not-contact records, opt-outs and project tracking      |
 
 ## MVP scope
 
@@ -117,7 +117,15 @@ Use operational outcomes, not speculative SaaS metrics:
 
 ## Implementation status
 
-**Current:** repository foundation and documentation.
+**Current:** repository and application foundation.
+
+Implemented:
+
+- pnpm workspace with the Next.js web application
+- TypeScript, Tailwind CSS and shadcn/ui foundation
+- Typed `GET /api/health` endpoint
+- Minimal LeadForge welcome page
+- Vitest, Playwright, ESLint, Prettier and GitHub Actions configuration
 
 **Not implemented:** application code, database migrations, authentication, source integrations, AI, outreach, jobs, demos or deployment.
 

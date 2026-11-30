@@ -1,6 +1,21 @@
 # API Overview
 
-LeadForge is planned to use Next.js Route Handlers for web and integration APIs. No routes are implemented in the repository foundation.
+LeadForge uses Next.js Route Handlers for web and integration APIs.
+
+## Implemented endpoint
+
+### `GET /api/health`
+
+Returns HTTP 200 with:
+
+```json
+{
+  "status": "ok",
+  "service": "leadforge-web"
+}
+```
+
+The endpoint does not expose environment information or claim that external services are connected.
 
 ## Planned feature areas
 

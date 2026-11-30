@@ -1,0 +1,396 @@
+[1mdiff --git a/.env.example b/.env.example[m
+[1mnew file mode 100644[m
+[1mindex 0000000..86a2073[m
+[1m--- /dev/null[m
+[1m+++ b/.env.example[m
+[36m@@ -0,0 +1,3 @@[m
+[32m+[m[32m# LeadForge requires no environment variables in the Phase 0 foundation.[m
+[32m+[m[32m# Add future public variables with NEXT_PUBLIC_ only when browser access is required.[m
+[32m+[m[32m# Keep provider credentials and service-role keys server-only.[m
+[1mdiff --git a/.github/PULL_REQUEST_TEMPLATE.md b/.github/PULL_REQUEST_TEMPLATE.md[m
+[1mindex f1970c0..01947c5 100644[m
+[1m--- a/.github/PULL_REQUEST_TEMPLATE.md[m
+[1m+++ b/.github/PULL_REQUEST_TEMPLATE.md[m
+[36m@@ -8,7 +8,7 @@[m [mWhich feature or shared module does this affect?[m
+ [m
+ ## Changes made[m
+ [m
+[31m-- [m
+[32m+[m[32m-[m
+ [m
+ ## Screenshots[m
+ [m
+[1mdiff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml[m
+[1mnew file mode 100644[m
+[1mindex 0000000..ac7ba91[m
+[1m--- /dev/null[m
+[1m+++ b/.github/workflows/ci.yml[m
+[36m@@ -0,0 +1,51 @@[m
+[32m+[m[32mname: CI[m
+[32m+[m
+[32m+[m[32mon:[m
+[32m+[m[32m  push:[m
+[32m+[m[32m  pull_request:[m
+[32m+[m
+[32m+[m[32mpermissions:[m
+[32m+[m[32m  contents: read[m
+[32m+[m
+[32m+[m[32mjobs:[m
+[32m+[m[32m  quality:[m
+[32m+[m[32m    runs-on: ubuntu-latest[m
+[32m+[m[32m    steps:[m
+[32m+[m[32m      - name: Check out repository[m
+[32m+[m[32m        uses: actions/checkout@v4[m
+[32m+[m
+[32m+[m[32m      - name: Set up pnpm[m
+[32m+[m[32m        uses: pnpm/action-setup@v4[m
+[32m+[m[32m        with:[m
+[32m+[m[32m          version: 10.24.0[m
+[32m+[m[32m          run_install: false[m
+[32m+[m
+[32m+[m[32m      - name: Set up Node.js[m
+[32m+[m[32m        uses: actions/setup-node@v4[m
+[32m+[m[32m        with:[m
+[32m+[m[32m          node-version: 24.13.0[m
+[32m+[m[32m          cache: pnpm[m
+[32m+[m
+[32m+[m[32m      - name: Install dependencies[m
+[32m+[m[32m        run: pnpm install --frozen-lockfile[m
+[32m+[m
+[32m+[m[32m      - name: Check formatting[m
+[32m+[m[32m        run: pnpm format:check[m
+[32m+[m
+[32m+[m[32m      - name: Lint[m
+[32m+[m[32m        run: pnpm lint[m
+[32m+[m
+[32m+[m[32m      - name: Typecheck[m
+[32m+[m[32m        run: pnpm typecheck[m
+[32m+[m
+[32m+[m[32m      - name: Unit tests[m
+[32m+[m[32m        run: pnpm test[m
+[32m+[m
+[32m+[m[32m      - name: Production build[m
+[32m+[m[32m        run: pnpm build[m
+[32m+[m
+[32m+[m[32m      - name: Install Playwright Chromium[m
+[32m+[m[32m        run: pnpm --filter leadforge-web exec playwright install --with-deps chromium[m
+[32m+[m
+[32m+[m[32m      - name: Smoke test[m
+[32m+[m[32m        run: pnpm test:e2e[m
+[1mdiff --git a/.gitignore b/.gitignore[m
+[1mindex 499fa9b..c5b0d8d 100644[m
+[1m--- a/.gitignore[m
+[1m+++ b/.gitignore[m
+[36m@@ -15,6 +15,8 @@[m [mnode_modules/[m
+ dist/[m
+ build/[m
+ coverage/[m
+[32m+[m[32mplaywright-report/[m
+[32m+[m[32mtest-results/[m
+ [m
+ # Environment and secrets[m
+ .env[m
+[1mdiff --git a/.nvmrc b/.nvmrc[m
+[1mnew file mode 100644[m
+[1mindex 0000000..3fe3b15[m
+[1m--- /dev/null[m
+[1m+++ b/.nvmrc[m
+[36m@@ -0,0 +1 @@[m
+[32m+[m[32m24.13.0[m
+[1mdiff --git a/.prettierignore b/.prettierignore[m
+[1mnew file mode 100644[m
+[1mindex 0000000..6bef4f5[m
+[1m--- /dev/null[m
+[1m+++ b/.prettierignore[m
+[36m@@ -0,0 +1,6 @@[m
+[32m+[m[32m.next[m
+[32m+[m[32mnode_modules[m
+[32m+[m[32mpnpm-lock.yaml[m
+[32m+[m[32mcoverage[m
+[32m+[m[32mplaywright-report[m
+[32m+[m[32mtest-results[m
+[1mdiff --git a/.prettierrc b/.prettierrc[m
+[1mnew file mode 100644[m
+[1mindex 0000000..18b9dc5[m
+[1m--- /dev/null[m
+[1m+++ b/.prettierrc[m
+[36m@@ -0,0 +1,7 @@[m
+[32m+[m[32m{[m
+[32m+[m[32m  "semi": true,[m
+[32m+[m[32m  "singleQuote": false,[m
+[32m+[m[32m  "trailingComma": "all",[m
+[32m+[m[32m  "printWidth": 100,[m
+[32m+[m[32m  "plugins": ["prettier-plugin-tailwindcss"][m
+[32m+[m[32m}[m
+[1mdiff --git a/AGENTS.md b/AGENTS.md[m
+[1mindex c2e9bdf..12085c4 100644[m
+[1m--- a/AGENTS.md[m
+[1m+++ b/AGENTS.md[m
+[36m@@ -123,3 +123,12 @@[m [mA change is done when requested behavior works, relevant tests pass, no unrelate[m
+ 8. Run relevant checks.[m
+ 9. Update documentation.[m
+ 10. Report modified files, decisions, tests and remaining questions.[m
+[32m+[m
+[32m+[m[32m## Phase 0 commands[m
+[32m+[m
+[32m+[m[32m- `pnpm dev` starts the Next.js application.[m
+[32m+[m[32m- `pnpm build` creates the production build.[m
+[32m+[m[32m- `pnpm lint` runs ESLint.[m
+[32m+[m[32m- `pnpm typecheck` runs strict TypeScript checks.[m
+[32m+[m[32m- `pnpm test` runs Vitest unit tests.[m
+[32m+[m[32m- `pnpm test:e2e` runs the Playwright Chromium smoke test.[m
+[1mdiff --git a/CHANGELOG.md b/CHANGELOG.md[m
+[1mindex 0d526b9..9bf3555 100644[m
+[1m--- a/CHANGELOG.md[m
+[1m+++ b/CHANGELOG.md[m
+[36m@@ -4,6 +4,11 @@[m [mAll notable documentation and repository changes should be recorded here.[m
+ [m
+ ## Unreleased[m
+ [m
+[32m+[m[32m- Added the Phase 0 Next.js application foundation.[m
+[32m+[m[32m- Added pnpm workspace, TypeScript, Tailwind, shadcn/ui, Zod and test tooling.[m
+[32m+[m[32m- Added `/api/health` and a minimal LeadForge welcome page.[m
+[32m+[m[32m- Added GitHub Actions CI and foundation ADRs.[m
+[32m+[m
+ - Added the LeadForge repository engineering foundation.[m
+ - Added product, architecture, development, database, AI-agent and operations documentation.[m
+ - Added pull request and issue templates.[m
+[1mdiff --git a/PROJECT_CONTEXT.md b/PROJECT_CONTEXT.md[m
+[1mindex 5bb1083..2df59a5 100644[m
+[1m--- a/PROJECT_CONTEXT.md[m
+[1m+++ b/PROJECT_CONTEXT.md[m
+[36m@@ -34,14 +34,14 @@[m [mFreelancers spend substantial time discovering businesses, checking whether they[m
+ [m
+ ## Target features[m
+ [m
+[31m-| Area | Feature intent |[m
+[31m-|---|---|[m
+[31m-| Discovery | Search configuration, source jobs, business collection, deduplication and CSV export |[m
+[31m-| Intelligence | Website and review analysis, enrichment, lead signals and priority scoring |[m
+[31m-| Personalisation | Language-aware, business-specific message drafts with human review |[m
+[31m-| Demos | Reusable templates, generated content, previews, screenshots and controlled deployment |[m
+[31m-| Outreach | Gmail integration, WhatsApp-assisted sending, history and follow-up scheduling |[m
+[31m-| Operations | Telegram alerts, analytics, do-not-contact records, opt-outs and project tracking |[m
+[32m+[m[32m| Area            | Feature intent                                                                         |[m
+[32m+[m[32m| --------------- | -------------------------------------------------------------------------------------- |[m
+[32m+[m[32m| Discovery       | Search configuration, source jobs, business collection, deduplication and CSV export   |[m
+[32m+[m[32m| Intelligence    | Website and review analysis, enrichment, lead signals and priority scoring             |[m
+[32m+[m[32m| Personalisation | Language-aware, business-specific message drafts with human review                     |[m
+[32m+[m[32m| Demos           | Reusable templates, generated content, previews, screenshots and controlled deployment |[m
+[32m+[m[32m| Outreach        | Gmail integration, WhatsApp-assisted sending, history and follow-up scheduling         |[m
+[32m+[m[32m| Operations      | Telegram alerts, analytics, do-not-contact records, opt-outs and project tracking      |[m
+ [m
+ ## MVP scope[m
+ [m
+[36m@@ -117,7 +117,15 @@[m [mUse operational outcomes, not speculative SaaS metrics:[m
+ [m
+ ## Implementation status[m
+ [m
+[31m-**Current:** repository foundation and documentation.[m
+[32m+[m[32m**Current:** repository and application foundation.[m
+[32m+[m
+[32m+[m[32mImplemented:[m
+[32m+[m
+[32m+[m[32m- pnpm workspace with the Next.js web application[m
+[32m+[m[32m- TypeScript, Tailwind CSS and shadcn/ui foundation[m
+[32m+[m[32m- Typed `GET /api/health` endpoint[m
+[32m+[m[32m- Minimal LeadForge welcome page[m
+[32m+[m[32m- Vitest, Playwright, ESLint, Prettier and GitHub Actions configuration[m
+ [m
+ **Not implemented:** application code, database migrations, authentication, source integrations, AI, outreach, jobs, demos or deployment.[m
+ [m
+[1mdiff --git a/README.md b/README.md[m
+[1mindex 466a4e9..b991460 100644[m
+[1m--- a/README.md[m
+[1m+++ b/README.md[m
+[36m@@ -69,11 +69,12 @@[m [mscripts/            Planned repository tooling[m
+ [m
+ ## Current status[m
+ [m
+[31m-This repository contains the engineering foundation and documentation only. It has no application code, database migrations, credentials, configured integrations or installed dependencies.[m
+[32m+[m[32mThe repository now contains a runnable Phase 0 Next.js foundation and documentation. It has no database migrations, credentials or configured external integrations.[m
+ [m
+ Current limitations:[m
+ [m
+[31m-- No feature is implemented.[m
+[32m+[m[32m- The welcome page and typed `/api/health` endpoint are implemented.[m
+[32m+[m[32m- Lead discovery, intelligence, outreach and demo features are not implemented.[m
+ - The background job provider is unselected.[m
+ - The AI provider and model policy are unselected.[m
+ - Supabase, Gmail, WhatsApp and demo deployment are not connected.[m
+[1mdiff --git a/apps/web/.gitignore b/apps/web/.gitignore[m
+[1mnew file mode 100644[m
+[1mindex 0000000..5ef6a52[m
+[1m--- /dev/null[m
+[1m+++ b/apps/web/.gitignore[m
+[36m@@ -0,0 +1,41 @@[m
+[32m+[m[32m# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.[m
+[32m+[m
+[32m+[m[32m# dependencies[m
+[32m+[m[32m/node_modules[m
+[32m+[m[32m/.pnp[m
+[32m+[m[32m.pnp.*[m
+[32m+[m[32m.yarn/*[m
+[32m+[m[32m!.yarn/patches[m
+[32m+[m[32m!.yarn/plugins[m
+[32m+[m[32m!.yarn/releases[m
+[32m+[m[32m!.yarn/versions[m
+[32m+[m
+[32m+[m[32m# testing[m
+[32m+[m[32m/coverage[m
+[32m+[m
+[32m+[m[32m# next.js[m
+[32m+[m[32m/.next/[m
+[32m+[m[32m/out/[m
+[32m+[m
+[32m+[m[32m# production[m
+[32m+[m[32m/build[m
+[32m+[m
+[32m+[m[32m# misc[m
+[32m+[m[32m.DS_Store[m
+[32m+[m[32m*.pem[m
+[32m+[m
+[32m+[m[32m# debug[m
+[32m+[m[32mnpm-debug.log*[m
+[32m+[m[32myarn-debug.log*[m
+[32m+[m[32myarn-error.log*[m
+[32m+[m[32m.pnpm-debug.log*[m
+[32m+[m
+[32m+[m[32m# env files (can opt-in for committing if needed)[m
+[32m+[m[32m.env*[m
+[32m+[m
+[32m+[m[32m# vercel[m
+[32m+[m[32m.vercel[m
+[32m+[m
+[32m+[m[32m# typescript[m
+[32m+[m[32m*.tsbuildinfo[m
+[32m+[m[32mnext-env.d.ts[m
+[1mdiff --git a/apps/web/AGENTS.md b/apps/web/AGENTS.md[m
+[1mnew file mode 100644[m
+[1mindex 0000000..af3b7c8[m
+[1m--- /dev/null[m
+[1m+++ b/apps/web/AGENTS.md[m
+[36m@@ -0,0 +1,9 @@[m
+[32m+[m[32m<!-- BEGIN:nextjs-agent-rules -->[m
+[32m+[m
+[32m+[m[32m## This is NOT the Next.js you know[m
+[32m+[m
+[32m+[m[32mThis version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.[m
+[32m+[m
+[32m+[m[32mThis block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.[m
+[32m+[m
+[32m+[m[32m<!-- END:nextjs-agent-rules -->[m
+[1mdiff --git a/apps/web/README.md b/apps/web/README.md[m
+[1mindex 5e2fcc9..b15d5af 100644[m
+[1m--- a/apps/web/README.md[m
+[1m+++ b/apps/web/README.md[m
+[36m@@ -1,7 +1,18 @@[m
+ # LeadForge Web Application[m
+ [m
+[31m-This directory is reserved for the planned Next.js App Router application.[m
+[32m+[m[32mThis workspace package contains the Phase 0 Next.js application.[m
+ [m
+[31m-No application code or dependencies are present in this repository foundation.[m
+[32m+[m[32mRun commands from the repository root:[m
+ [m
+[31m-Before implementation, read [FRONTEND_ARCHITECTURE.md](../../docs/architecture/FRONTEND_ARCHITECTURE.md) and [PROJECT_CONTEXT.md](../../PROJECT_CONTEXT.md).[m
+[32m+[m[32m```bash[m
+[32m+[m[32mpnpm dev[m
+[32m+[m[32mpnpm build[m
+[32m+[m[32mpnpm lint[m
+[32m+[m[32mpnpm typecheck[m
+[32m+[m[32mpnpm test[m
+[32m+[m[32mpnpm test:e2e[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mThe application exposes `GET /api/health` and a minimal LeadForge status page.[m
+[32m+[m
+[32m+[m[32mBefore changing application code, read [AGENTS.md](../../AGENTS.md), [PROJECT_CONTEXT.md](../../PROJECT_CONTEXT.md) and [FRONTEND_ARCHITECTURE.md](../../docs/architecture/FRONTEND_ARCHITECTURE.md).[m
+[1mdiff --git a/apps/web/components.json b/apps/web/components.json[m
+[1mnew file mode 100644[m
+[1mindex 0000000..8d886db[m
+[1m--- /dev/null[m
+[1m+++ b/apps/web/components.json[m
+[36m@@ -0,0 +1,25 @@[m
+[32m+[m[32m{[m
+[32m+[m[32m  "$schema": "https://ui.shadcn.com/schema.json",[m
+[32m+[m[32m  "style": "base-nova",[m
+[32m+[m[32m  "rsc": true,[m
+[32m+[m[32m  "tsx": true,[m
+[32m+[m[32m  "tailwind": {[m
+[32m+[m[32m    "config": "",[m
+[32m+[m[32m    "css": "src/app/globals.css",[m
+[32m+[m[32m    "baseColor": "neutral",[m
+[32m+[m[32m    "cssVariables": true,[m
+[32m+[m[32m    "prefix": ""[m
+[32m+[m[32m  },[m
+[32m+[m[32m  "iconLibrary": "lucide",[m
+[32m+[m[32m  "rtl": false,[m
+[32m+[m[32m  "aliases": {[m
+[32m+[m[32m    "components": "@/components",[m
+[32m+[m[32m    "utils": "@/lib/utils",[m
+[32m+[m[32m    "ui": "@/components/ui",[m
+[32m+[m[32m    "lib": "@/lib",[m
+[32m+[m[32m    "hooks": "@/hooks"[m
+[32m+[m[32m  },[m
+[32m+[m[32m  "menuColor": "default",[m
+[32m+[m[32m  "menuAccent": "subtle",[m
+[32m+[m[32m  "registries": {}[m
+[32m+[m[32m}[m
+[1mdiff --git a/apps/web/eslint.config.mjs b/apps/web/eslint.config.mjs[m
+[1mnew file mode 100644[m
+[1mindex 0000000..05e726d[m
+[1m--- /dev/null[m
+[1m+++ b/apps/web/eslint.config.mjs[m
+[36m@@ -0,0 +1,18 @@[m
+[32m+[m[32mimport { defineConfig, globalIgnores } from "eslint/config";[m
+[32m+[m[32mimport nextVitals from "eslint-config-next/core-web-vitals";[m
+[32m+[m[32mimport nextTs from "eslint-config-next/typescript";[m
+[32m+[m
+[32m+[m[32mconst eslintConfig = defineConfig([[m
+[32m+[m[32m  ...nextVitals,[m
+[32m+[m[32m  ...nextTs,[m
+[32m+[m[32m  // Override default ignores of eslint-config-next.[m
+[32m+[m[32m  globalIgnores([[m
+[32m+[m[32m    // Default ignores of eslint-config-next:[m
+[32m+[m[32m    ".next/**",[m
+[32m+[m[32m    "out/**",[m
+[32m+[m[32m    "build/**",[m
+[32m+[m[32m    "next-env.d.ts",[m
+[32m+[m[32m  ]),[m
+[32m+[m[32m]);[m
+[32m+[m
+[32m+[m[32mexport default eslintConfig;[m
+[1mdiff --git a/apps/web/next.config.ts b/apps/web/next.config.ts[m
+[1mnew file mode 100644[m
+[1mindex 0000000..eae2873[m
+[1m--- /dev/null[m
+[1m+++ b/apps/web/next.config.ts[m
+[36m@@ -0,0 +1,17 @@[m
+[32m+[m[32mimport type { NextConfig } from "next";[m
+[32m+[m
+[32m+[m[32mconst nextConfig: NextConfig = {[m
+[32m+[m[32m  allowedDevOrigins: ["127.0.0.1", "localhost"],[m
+[32m+[m[32m  cacheComponents: true,[m
+[32m+[m[32m  partialPrefetching: true,[m
+[32m+[m[32m  turbopack: {[m
+[32m+[m[32m    rules: {[m
+[32m+[m[32m      "*.css": {[m
+[32m+[m[32m        loaders: ["@tailwindcss/turbopack"],[m
+[32m+[m[32m        as: "*.css",[m
+[32m+[m[32m      },[m
+[32m+[m[32m    },[m
+[32m+[m[32m  },[m
+[32m+[m[32m};[m
+[32m+[m
+[32m+[m[32mexport default nextConfig;[m
+[1mdiff --git a/apps/web/package.json b/apps/web/package.json[m
+[1mnew file mode 100644[m
+[1mindex 0000000..703e624[m
+[1m--- /dev/null[m
+[1m+++ b/apps/web/package.json[m
+[36m@@ -0,0 +1,42 @@[m
+[32m+[m[32m{[m
+[32m+[m[32m  "name": "leadforge-web",[m
+[32m+[m[32m  "version": "0.1.0",[m
+[32m+[m[32m  "pr

@@ -1,6 +1,13 @@
 # Testing Strategy
 
-No testing dependencies are installed in this repository foundation.
+Phase 0 uses Vitest for unit tests and Playwright for a Chromium application smoke test.
+
+Run:
+
+```bash
+pnpm test
+pnpm test:e2e
+```
 
 Future implementation should test:
 

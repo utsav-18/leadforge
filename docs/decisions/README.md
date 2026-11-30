@@ -14,3 +14,11 @@ Create an ADR for decisions that materially affect:
 - External integration boundaries
 
 Use [ADR_TEMPLATE.md](ADR_TEMPLATE.md). Do not invent decisions that have not been reviewed.
+
+## Accepted Phase 0 decisions
+
+- [ADR-001: Modular monorepo](ADR-001-MODULAR-MONOREPO.md)
+- [ADR-002: pnpm workspaces](ADR-002-PNPM-WORKSPACES.md)
+- [ADR-003: Next.js App Router and TypeScript](ADR-003-NEXTJS-APP-ROUTER.md)
+- [ADR-004: Feature-first organisation](ADR-004-FEATURE-FIRST-ORGANISATION.md)
+- [ADR-005: Testing and CI strategy](ADR-005-TESTING-AND-CI.md)

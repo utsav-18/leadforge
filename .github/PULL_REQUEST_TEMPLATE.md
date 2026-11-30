@@ -8,7 +8,7 @@ Which feature or shared module does this affect?
 
 ## Changes made
 
-- 
+-
 
 ## Screenshots
 
