@@ -1,6 +1,6 @@
 # System Architecture
 
-The following is the target architecture. The Next.js application and health endpoint exist; external and business modules remain planned.
+Phase 1 adds private login and a protected dashboard to the Next.js app. Proxy refreshes Supabase SSR cookies. The server checks the Auth user and the active profile before loading protected data. The diagram shows future integrations and workflows.
 
 ```mermaid
 flowchart TD

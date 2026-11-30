@@ -1,78 +1,23 @@
-# Proposed Database Schema
+# Database Schema
 
-All entities below are conceptual and unimplemented. They require developer review and migration approval before implementation.
+Phase 1 tables are defined in the [foundation migration](../../supabase/migrations/20261130000100_phase_1_foundation.sql). PostgreSQL is the source of truth for constraints and privileges.
 
-## Core entities
+```mermaid
+erDiagram
+    AUTH_USERS ||--o| PROFILES : identifies
+    BUSINESSES ||--o{ LEADS : anchors
+    CAMPAIGNS o|--o{ LEADS : discovers
+    PROFILES o|--o{ CAMPAIGNS : creates
+    PROFILES o|--o{ LEADS : assigned
+    LEADS ||--o{ LEAD_SIGNALS : has
+    PROFILES o|--o{ DO_NOT_CONTACT : records
+    PROFILES o|--o{ EVENTS : acts
+    LEADS o|--o{ EVENTS : references
+```
 
-### Users
-
-Internal team identity from Supabase Auth. This model must not introduce SaaS customer workspaces or public accounts.
-
-### Businesses
-
-Normalized company or local-business identity: name, category, location, website, phone and source metadata.
-
-### Leads
-
-The team's qualification state for a business. A lead may originate from one or more discovery runs.
-
-### Lead signals
-
-Observable scoring evidence such as missing website, outdated website, weak reviews or category relevance. Preserve source and calculation history.
-
-### Campaigns
-
-Internal search or outreach efforts. Store configuration and status, not a SaaS subscription or customer account.
-
-### Messages
-
-Draft and sent outreach content, including AI provenance, approved state and provider event state.
-
-### Replies
-
-Inbound or detected response records. Reply handling depends on supported integrations.
-
-### Demos
-
-Generated demo state, template, preview assets, deployment location and expiry/removal state.
-
-### Proposals
-
-Commercial proposals prepared for interested prospects.
-
-### Projects
-
-Accepted freelance work and delivery state.
-
-### Events
-
-Discovery, enrichment, outreach, reply, demo and human action audit events.
-
-### Do-not-contact records
-
-Business or contact-level opt-out and stop records. These must be checked before every approved outreach action.
-
-## Relationships
-
-- One business may produce multiple leads or source records.
-- A campaign may discover many leads.
-- A lead may have many signals, enrichment runs and events.
-- A campaign may contain many messages and replies.
-- A lead or project may reference a demo.
-- A do-not-contact record may reference a business or contact identifier.
-- Users own or approve team actions as appropriate.
-
-## Constraints
-
-Proposed constraints require exact implementation review:
-
-- Stable source identity plus source-specific identifier
-- Deduplication keys or normalized business keys
-- Unique do-not-contact rules
-- Foreign keys for lead, campaign, message and event relationships
-- Approved state before sending where enforced
-- Non-negative timestamps and valid state transitions
-
-## Indexing
-
-Proposed indexes include lead status and priority, campaign history, source identifiers, follow-up schedule, do-not-contact lookup and event timestamps.
+- A source and stable source ID identify a business within that source. Records without an external ID may coexist. Normalized contact lookups return candidates for human review. Shared phones and emails are legitimate. Cross-source identities and multiple provider records per canonical business need a future mapping contract.
+- Leads progress through `new`, `qualified`, `contacted`, `replied`, `interested`, `proposal_sent`, `won`, `lost` and `archived`. One open lead per business spans all campaigns. Won, lost and archived records are terminal for uniqueness. Reopening a terminal lead requires the absence of another open lead. Specific transition rules belong to future workflows.
+- Campaign status is `draft`, `active`, `paused`, `completed` or `archived`. It describes configuration state.
+- Only maintainers can perform deletes. A business with leads is restricted. Deleting a lead cascades to signals and clears the lead reference in events. Deleting a campaign clears its lead references. Deleting an Auth user removes the profile and clears its creator, actor and assignee references.
+- Source identity, the partial open-lead index, foreign-key indexes, contact lookup indexes and the suppression unique key cover initial lookup and integrity needs.
+- Review retention before processing real contacts. Keep suppression entries as long as necessary to honor an opt-out. Purge contact data in a reviewed maintenance operation and scrub retained evidence or event metadata when needed. Hard deletion and automatic retention jobs are future workflows.

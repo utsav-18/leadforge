@@ -36,6 +36,8 @@ Owns the complete outreach and demo feature.
 
 All developers participate in architecture discussions, database reviews, API contracts, code reviews, integration testing, bug fixing, deployment and documentation. Feature ownership does not prevent shared implementation or reassignment.
 
+Each developer signs in with an individual account and receives the same application permissions through an active profile. Feature ownership is a team coordination decision. GitHub access and Supabase Dashboard access are managed separately. See [developer onboarding](docs/development/DEVELOPMENT_SETUP.md) for setup and sign-in.
+
 ## Task allocation
 
 - Split work by estimated complexity and integration risk, not equal task counts.

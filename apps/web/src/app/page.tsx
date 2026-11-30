@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function Home() {
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-3xl items-center px-6 py-16">
@@ -8,11 +10,9 @@ export default function Home() {
           Internal lead generation and freelance operations platform
         </p>
         <div className="border-border mt-8 border-t pt-6">
-          <p className="font-medium">Development foundation status</p>
-          <p className="text-muted-foreground mt-2 text-sm">
-            The application is running. Lead discovery, intelligence, outreach and demo modules are
-            not implemented yet.
-          </p>
+          <Link href="/login" className="font-medium underline underline-offset-4">
+            Sign in
+          </Link>
         </div>
       </section>
     </main>

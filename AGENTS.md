@@ -124,7 +124,7 @@ A change is done when requested behavior works, relevant tests pass, no unrelate
 9. Update documentation.
 10. Report modified files, decisions, tests and remaining questions.
 
-## Phase 0 commands
+## Application commands
 
 - `pnpm dev` starts the Next.js application.
 - `pnpm build` creates the production build.
@@ -132,3 +132,10 @@ A change is done when requested behavior works, relevant tests pass, no unrelate
 - `pnpm typecheck` runs strict TypeScript checks.
 - `pnpm test` runs Vitest unit tests.
 - `pnpm test:e2e` runs the Playwright Chromium smoke test.
+
+## Phase 1 database commands
+
+- `npx --yes supabase@3.4.0 start` starts local Auth and PostgreSQL.
+- `npx --yes supabase@3.4.0 test db --local` runs constraint and RLS tests against local Supabase.
+- Follow [developer onboarding](docs/development/DEVELOPMENT_SETUP.md) to configure the app and run local checks.
+- Follow the [Supabase runbook](supabase/README.md) for account provisioning and the [migration guidelines](docs/database/MIGRATION_GUIDELINES.md) for shared types.

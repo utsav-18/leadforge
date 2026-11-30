@@ -1,27 +1,12 @@
 # Environment Variables
 
-Phase 0 requires no environment variables. `.env.example` is tracked as a safe template and contains no values.
+Copy the repository's `.env.example` to `apps/web/.env.local`. Next.js loads the application environment from `apps/web`.
 
-## Required categories
+| Variable                               | Value                                                                                      |
+| -------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Supabase project URL or the local API URL from `supabase status`                           |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public key with the `sb_publishable_` prefix from the Supabase project or modern local CLI |
 
-Potential future variables should cover:
+Use HTTPS for hosted environments. The app validates the public variable shape and disables sign-in when either value is invalid or missing. Configure public variables before building for a deployment. Public pages and the health endpoint work with empty configuration. No private application variables are used in Phase 1. Keep secret and legacy service-role keys out of web configuration and Git.
 
-- Supabase project URL and server key
-- Supabase public configuration
-- AI provider credentials
-- Apify credentials
-- Gmail OAuth configuration
-- Meta WhatsApp Cloud API credentials
-- PageSpeed API credentials if applicable
-- Telegram bot configuration
-- Sentry configuration
-- Demo deployment credentials
-- Background job provider credentials
-
-## Rules
-
-- Never commit real values.
-- Keep secret values server-side.
-- Use `.env.example` names only after implementation setup is approved.
-- Limit integration permissions to the workflow.
-- Document the purpose of every variable without exposing secret values.
+See the [Supabase runbook](../../supabase/README.md) for local and hosted setup.

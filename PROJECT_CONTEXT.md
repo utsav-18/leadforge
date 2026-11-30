@@ -45,7 +45,7 @@ Freelancers spend substantial time discovering businesses, checking whether they
 
 ## MVP scope
 
-The MVP is documented in [MVP_SCOPE.md](docs/product/MVP_SCOPE.md) and follows six phases: foundation, discovery, intelligence, AI personalisation, outreach and demo generation. Improvement work follows only after these phases are stable.
+The MVP is documented in [MVP_SCOPE.md](docs/product/MVP_SCOPE.md) and starts with the application and data foundations, followed by discovery, intelligence, AI personalisation, outreach and demo generation. Improvement work follows after those modules are stable.
 
 ## Planned architecture
 
@@ -56,7 +56,7 @@ The MVP is documented in [MVP_SCOPE.md](docs/product/MVP_SCOPE.md) and follows s
 - Central AI provider service
 - External discovery and outreach adapters
 
-The architecture is planned. No components are operational in this repository today.
+The Next.js application and Phase 1 Supabase integration are implemented. The production Supabase database is deployed. Deployment of the web application to an HTTPS origin is future work.
 
 ## Confirmed planned technologies
 
@@ -75,7 +75,7 @@ The architecture is planned. No components are operational in this repository to
 - Worker host: VPS, Railway or Render, if needed
 - Demo deployment: Vercel or Cloudflare Pages
 - Monitoring details and alert routing
-- Initial database relationship details
+- Cross-source identity mapping and future workflow relationships
 
 ## Data flow
 
@@ -117,17 +117,7 @@ Use operational outcomes, not speculative SaaS metrics:
 
 ## Implementation status
 
-**Current:** repository and application foundation.
-
-Implemented:
-
-- pnpm workspace with the Next.js web application
-- TypeScript, Tailwind CSS and shadcn/ui foundation
-- Typed `GET /api/health` endpoint
-- Minimal LeadForge welcome page
-- Vitest, Playwright, ESLint, Prettier and GitHub Actions configuration
-
-**Not implemented:** application code, database migrations, authentication, source integrations, AI, outreach, jobs, demos or deployment.
+Phase 1 extends the runnable Next.js foundation with private Supabase Auth, active profiles, a protected dashboard, shared PostgreSQL migrations, RLS and local database tests. The public welcome and health endpoints remain available. All three developer profiles are active in production. See the [Phase 1 handoff](docs/development/PHASE_1_HANDOFF.md) for hosted verification and rollout checks. Discovery, scoring, AI, outreach, jobs and demos are future work.
 
 ## Deferred possibilities
 

@@ -1,24 +1,7 @@
 # Database Architecture
 
-Supabase PostgreSQL is the planned primary database. Supabase Auth provides internal identity and Supabase Storage may hold approved generated assets.
+Supabase PostgreSQL contains one shared pipeline. Supabase Auth owns identities and a separately approved `profiles` row controls access. An active developer can read active profiles, read and write pipeline data and add suppression entries. Activity records are visible read-only. Security audit records and membership writes are reserved for trusted database maintainers.
 
-## Principles
+The RLS predicate lives in a schema outside the Data API. It queries the current caller's profile with explicitly scoped security-definer access and an empty search path, avoiding recursion. PostgreSQL grants block destructive operations and writes to protected provenance fields. A fresh membership check on every protected database statement enforces revocation even when a user still has a token.
 
-- This is one internal team application, not a multi-tenant SaaS system.
-- Use foreign keys and explicit ownership fields only where justified.
-- Add indexes for lead status, campaign, source, follow-up and deduplication queries.
-- Keep derived analysis and AI history separate from source records.
-- Preserve audit events and external provider state.
-
-## Proposed domains
-
-- Users and team membership
-- Businesses and lead records
-- Lead signals and enrichment
-- Campaigns and discovery runs
-- Messages, replies and follow-ups
-- Demos
-- Proposals and projects
-- Events and do-not-contact records
-
-The domain model in [DATABASE_SCHEMA.md](../database/DATABASE_SCHEMA.md) is proposed and not implemented.
+See [schema](../database/DATABASE_SCHEMA.md), [dictionary](../database/DATA_DICTIONARY.md) and [migration guidelines](../database/MIGRATION_GUIDELINES.md). Discovery runs, AI analysis history, outreach, demos, proposals, projects and Storage integration are future work.
