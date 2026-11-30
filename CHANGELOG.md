@@ -12,4 +12,6 @@ All notable documentation and repository changes should be recorded here.
 - Added the LeadForge repository engineering foundation.
 - Added product, architecture, development, database, AI-agent and operations documentation.
 - Added pull request and issue templates.
-- No application features or dependencies have been implemented.
+- Added private Supabase login, sign-out, session handling and an active-member dashboard.
+- Added the shared pipeline, RLS, restricted grants, database tests and CI coverage.
+- Documented account provisioning, local Supabase and shared type generation.

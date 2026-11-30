@@ -2,4 +2,4 @@
 
 This package is reserved for genuinely cross-app types and utilities.
 
-No source code or dependencies exist yet. Feature-specific models and logic should remain in the owning feature module.
+The shared database contract is generated from PostgreSQL into `database.types.ts`. See the [generation workflow](../../docs/database/MIGRATION_GUIDELINES.md). Keep feature-specific models in the owning module.

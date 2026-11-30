@@ -40,19 +40,19 @@ Automation reduces repetitive work; team members remain responsible for outreach
 - **Outreach:** Gmail API and official Meta WhatsApp Cloud API
 - **Hosting:** Vercel; worker host to be selected if a worker is required
 
-These are planned choices, not proof of integration or implementation. No external service is configured in this repository foundation.
+The Phase 1 foundation uses Next.js, Supabase Auth and PostgreSQL. Remaining integrations and web hosting are planned.
 
 ## Repository layout
 
-The planned modular monorepo separates the web application, worker, shared packages and integrations. Application implementation is intentionally not present yet.
+The modular monorepo separates the web application, worker, shared packages and integrations.
 
 ```text
-apps/web/           Planned Next.js application
+apps/web/           Next.js application and private dashboard
 apps/worker/        Planned long-running job service
-packages/shared/    Planned shared types and utilities
+packages/shared/    Shared database type contract
 packages/ai/        Planned provider-neutral AI services
 packages/integrations/ Planned external integrations
-supabase/           Proposed migrations and Supabase documentation
+supabase/           Supabase configuration, migrations and tests
 docs/               Product, architecture and development documentation
 .github/            Collaboration and issue templates
 scripts/            Planned repository tooling
@@ -64,21 +64,12 @@ scripts/            Planned repository tooling
 - [Complete project context](PROJECT_CONTEXT.md)
 - [Team ownership](TEAM.md)
 - [Contributing guide](CONTRIBUTING.md)
+- [Developer onboarding](docs/development/DEVELOPMENT_SETUP.md)
 - [Documentation index](docs/README.md)
 - [System architecture](docs/architecture/SYSTEM_ARCHITECTURE.md)
 
 ## Current status
 
-The repository now contains a runnable Phase 0 Next.js foundation and documentation. It has no database migrations, credentials or configured external integrations.
+Phase 1 adds private email/password login, sign-out and a protected developer dashboard. The production Supabase schema is deployed at migration `20261130000100`, and all three developer memberships are active. The shared PostgreSQL schema, RLS and integration tests live in `supabase/`. Lead discovery, enrichment, outreach and demos are planned.
 
-Current limitations:
-
-- The welcome page and typed `/api/health` endpoint are implemented.
-- Lead discovery, intelligence, outreach and demo features are not implemented.
-- The background job provider is unselected.
-- The AI provider and model policy are unselected.
-- Supabase, Gmail, WhatsApp and demo deployment are not connected.
-- The database schema is conceptual and proposed.
-- The agency name is intentionally undecided.
-
-Recommended next step: complete [Phase 0](docs/product/MVP_SCOPE.md) with an approved application setup and initial Supabase foundation.
+Follow the [development setup](docs/development/DEVELOPMENT_SETUP.md) and [Supabase runbook](supabase/README.md). See the [Phase 1 handoff](docs/development/PHASE_1_HANDOFF.md) for feature ownership and shared contracts.

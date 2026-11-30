@@ -1,29 +1,15 @@
-# Proposed Data Dictionary
+# Data Dictionary
 
-This file provides naming context for proposed database entities. It is not a production schema.
+Application tables use UUID primary keys and required `created_at` timestamps with database defaults. Profiles use the Auth user UUID. Tables with `updated_at` have a database update trigger. Optional fields store SQL NULL when information is unavailable.
 
-## Common fields
+| Table            | Required fields beyond ID and timestamps                                                                                     | Optional fields and constraints                                                                                                                                                                                                           |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `profiles`       | `display_name`, `is_active` (default false)                                                                                  | Membership is written by maintainers                                                                                                                                                                                                      |
+| `businesses`     | `name`, normalized `source`, `website_status` (defaults to `unknown`, also `missing`, `working`, `broken`)                   | `category`, `phone`, `email`, `website_url`, `address`, `city`, `state`, `country`, `postal_code`, `latitude` (−90 to 90), `longitude` (−180 to 180), `rating` (0 to 5), `review_count` (nonnegative), `source_external_id`, `source_url` |
+| `campaigns`      | `name`, `niche`, nonempty `target_locations` array, `discovery_source`, positive `maximum_leads`, `status` (default `draft`) | `created_by` defaults to current user                                                                                                                                                                                                     |
+| `leads`          | `business_id`, `stage` (default `new`)                                                                                       | `campaign_id`, `assigned_to`, integer `score` (0–100, NULL when unscored), `notes`                                                                                                                                                        |
+| `lead_signals`   | `lead_id`, `signal_type`, `description`, nonempty JSON object `evidence`, `source`, `detected_at`                            | Only record observed evidence. Supported categories are missing or broken website, poor mobile experience, slow website, recent reviews, newly registered business and review pain point                                                  |
+| `do_not_contact` | `contact_type` (`phone` or `email`), normalized `contact_identifier`, `reason`                                               | `created_by` defaults to current user                                                                                                                                                                                                     |
+| `events`         | `event_type`, `origin` (`activity` or `security_audit`), JSON object `metadata` (defaults to empty)                          | `actor_id`, `lead_id`. Store operational identifiers and outcome information. Exclude secrets and contact payloads                                                                                                                        |
 
-- `id`: stable internal identifier
-- `created_at`: record creation time
-- `updated_at`: latest record change
-- `created_by`: internal team user responsible when applicable
-- `status`: explicitly defined lifecycle state
-- `source`: data provider or collection method
-- `source_reference`: provider-specific identifier
-
-## Entity terms
-
-- **Business:** normalized company or local-business information.
-- **Lead:** the team's qualification record associated with a business.
-- **Lead signal:** evidence used for enrichment or scoring.
-- **Campaign:** internal search or outreach effort.
-- **Message:** a draft or external outreach record.
-- **Reply:** an received or detected response.
-- **Demo:** a sample website and its generated asset state.
-- **Proposal:** a commercial offer for an interested prospect.
-- **Project:** accepted freelance work.
-- **Event:** auditable workflow or provider event.
-- **Do-not-contact:** opt-out or stop record.
-
-Final column names and types belong in migrations and must be reviewed before implementation.
+Read the [schema](DATABASE_SCHEMA.md) for relationships, uniqueness, deletion and retention rules.

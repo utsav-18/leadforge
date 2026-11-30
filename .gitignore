@@ -28,3 +28,7 @@ test-results/
 # Logs and local runtime
 *.log
 .turbo/
+
+# Supabase CLI local state
+/supabase/.branches/
+/supabase/.temp/

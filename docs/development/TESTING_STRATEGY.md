@@ -19,3 +19,15 @@ Future implementation should test:
 - Background job retry, timeout and failure behavior
 
 Prefer isolated tests and controlled fixtures. External services should be mocked unless an explicitly approved sandbox test is required. Critical workflows should include end-to-end coverage after the feature stabilizes.
+
+## Phase 1 coverage
+
+Vitest tests credential input, redirect handling and server authorization with mocked provider calls. Playwright verifies browser denial and the absence of a signup page. These suites need no project credentials.
+
+The database CI job starts local Supabase and runs pgTAP with transactional fixtures and PostgreSQL roles. Follow the [Supabase runbook](../../supabase/README.md) to reproduce locally. Hosted Auth settings and account provisioning require environment-specific validation.
+
+Playwright starts Next.js directly on loopback port `3100` and uses a separate build directory under `.next/playwright`. This avoids the development server's port and build lock and lets Playwright stop its own server on Windows.
+
+### Local authenticated browser tests
+
+To exercise real sign-in and logout, provision disposable active and inactive developer accounts in local Supabase and configure `apps/web/.env.local`. Run `pnpm test:e2e` with `LEADFORGE_E2E_ACTIVE_EMAIL`, `LEADFORGE_E2E_INACTIVE_EMAIL`, and `LEADFORGE_E2E_PASSWORD` set in the test process. Both test accounts use this fixture password. The live browser tests skip without fixture credentials. Use local test accounts and keep the values out of Git.

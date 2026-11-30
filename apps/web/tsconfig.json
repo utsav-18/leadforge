@@ -19,7 +19,8 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@leadforge/database": ["../../packages/shared/database.types.ts"]
     }
   },
   "include": [
@@ -28,7 +29,9 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
-    "**/*.mts"
+    ".next/playwright/dev/types/**/*.ts",
+    "**/*.mts",
+    ".next/playwright/types/**/*.ts"
   ],
   "exclude": ["node_modules"]
 }

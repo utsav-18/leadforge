@@ -18,3 +18,15 @@ Prefer additive changes, backfill logic and application compatibility before rem
 ## Internal team model
 
 Do not introduce customer workspace or multi-tenant columns unless the product requirement changes from internal use. Supabase RLS must reflect the internal team model and be tested with representative team roles.
+
+## Local verification and type generation
+
+Follow the [Supabase runbook](../../supabase/README.md), then run from the repository root in a UTF-8 shell such as Bash or PowerShell 7:
+
+```bash
+npx --yes supabase@3.4.0 test db
+npx --yes supabase@3.4.0 gen types typescript --schema public > packages/shared/database.types.ts
+pnpm exec prettier --write packages/shared/database.types.ts
+```
+
+Check the generator exit status. Review the generated diff, SQL and schema docs together. All three developers review shared database contracts. Keep resets and pgTAP fixtures on disposable local databases.

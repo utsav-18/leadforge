@@ -4,7 +4,7 @@ LeadForge is an internal, three-developer feature-based project. Read [AGENTS.md
 
 ## Setup
 
-No development environment or dependencies are configured in the repository foundation. When implementation begins, follow [DEVELOPMENT_SETUP.md](docs/development/DEVELOPMENT_SETUP.md). Do not add services or credentials as part of an unrelated change.
+For the web application and local database workflows, follow [DEVELOPMENT_SETUP.md](docs/development/DEVELOPMENT_SETUP.md). Do not add services or credentials as part of an unrelated change.
 
 ## Working branches
 

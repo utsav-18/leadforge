@@ -1,16 +1,19 @@
 # MVP Scope
 
-The MVP supports the three-person internal team. It is organized into phases and no phase is implemented in this documentation foundation.
+The MVP supports the three-person internal team. The application and database foundations are implemented in the repository. Hosted Supabase setup remains external. Business modules below the foundation are planned.
 
-## Phase 0 — Foundation
+## Phase 0 — Application foundation
 
 - Repository setup and development conventions
 - Next.js application setup
+
+## Phase 1 — Database and authentication foundation
+
 - Supabase and internal authentication
 - Initial migrations
 - Basic dashboard
 
-## Phase 1 — Lead Discovery
+## Lead Discovery
 
 - Campaign configuration
 - Google Maps/Apify discovery
@@ -19,7 +22,7 @@ The MVP supports the three-person internal team. It is organized into phases and
 - Lead listing
 - CSV export
 
-## Phase 2 — Lead Intelligence
+## Lead Intelligence
 
 - Website status analysis
 - Business enrichment
@@ -27,14 +30,14 @@ The MVP supports the three-person internal team. It is organized into phases and
 - Review insights
 - Lead detail page
 
-## Phase 3 — AI Personalisation
+## AI Personalisation
 
 - AI message generation
 - Language selection
 - Business-specific drafts
 - Human editing and approval
 
-## Phase 4 — Outreach
+## Outreach
 
 - Gmail integration
 - WhatsApp tap-to-send
@@ -43,7 +46,7 @@ The MVP supports the three-person internal team. It is organized into phases and
 - Supported reply tracking
 - Telegram notifications
 
-## Phase 5 — Demo Generation
+## Demo Generation
 
 - Niche templates
 - Business-specific website content
@@ -51,7 +54,7 @@ The MVP supports the three-person internal team. It is organized into phases and
 - Desktop/mobile screenshots
 - Expiry and removal
 
-## Phase 6 — Improvement
+## Improvement
 
 - Operational analytics
 - Performance improvements

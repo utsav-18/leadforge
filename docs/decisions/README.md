@@ -22,3 +22,10 @@ Use [ADR_TEMPLATE.md](ADR_TEMPLATE.md). Do not invent decisions that have not be
 - [ADR-003: Next.js App Router and TypeScript](ADR-003-NEXTJS-APP-ROUTER.md)
 - [ADR-004: Feature-first organisation](ADR-004-FEATURE-FIRST-ORGANISATION.md)
 - [ADR-005: Testing and CI strategy](ADR-005-TESTING-AND-CI.md)
+
+## Phase 1 decisions for team review
+
+- [ADR-006 — Single-team schema](ADR-006-SINGLE-TEAM-SCHEMA.md)
+- [ADR-007 — Private authentication](ADR-007-PRIVATE-AUTH.md)
+- [ADR-008 — Active team membership](ADR-008-ACTIVE-MEMBERSHIP.md)
+- [ADR-009 — Migrations and database types](ADR-009-MIGRATIONS-AND-TYPES.md)
