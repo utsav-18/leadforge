@@ -28,7 +28,7 @@ Unofficial WhatsApp automation libraries and browser bots are prohibited.
 
 ## Deployment
 
-- Vercel for the web application
+- Vercel is a candidate for the web application. Review commercial eligibility and alternatives in the [Phase 2 provider evaluation](../decisions/PHASE_2_PROVIDER_EVALUATION.md) before deployment.
 - Worker hosting only if a worker is required
 - Vercel or Cloudflare Pages for demos
 - Sentry for monitoring

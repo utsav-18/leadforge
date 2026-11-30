@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { requireMember } from "./membership";
+import { getActiveMemberContext, requireMember } from "./membership";
 
 const { createClient, getUser, maybeSingle } = vi.hoisted(() => ({
   createClient: vi.fn(),
@@ -60,5 +60,18 @@ describe("server authorization with a mocked provider", () => {
       error: null,
     });
     await expect(requireMember()).resolves.toMatchObject({ displayName: "Developer" });
+  });
+
+  it("returns a verified actor for APIs and a typed inactive result for denied members", async () => {
+    maybeSingle.mockResolvedValueOnce({ data: null, error: null }).mockResolvedValueOnce({
+      data: { display_name: "Developer", is_active: true },
+      error: null,
+    });
+    await expect(getActiveMemberContext()).resolves.toEqual({ ok: false, code: "INACTIVE_MEMBER" });
+    await expect(getActiveMemberContext()).resolves.toMatchObject({
+      ok: true,
+      actorId: "fixture-user",
+    });
+    expect(getUser).toHaveBeenCalledTimes(2);
   });
 });

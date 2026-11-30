@@ -59,8 +59,9 @@ select throws_ok($$update profiles set is_active = true where id = auth.uid()$$,
 
 set local request.jwt.claims = '{"sub":"10000000-0000-0000-0000-000000000001","role":"authenticated"}';
 select is((select count(*) from leads), 2::bigint, 'active member sees shared leads');
-select lives_ok($$update leads set score = 95 where stage = 'new'$$, 'active member may update lead score');
-select is((select score from leads where stage = 'new'), 95, 'score update took effect');
+select throws_ok($$update leads set score = 95 where stage = 'new'$$,
+  '42501', null, 'direct score writes require an approved scoring operation');
+select is((select score from leads where stage = 'new'), 0, 'protected score is unchanged');
 select lives_ok($$insert into do_not_contact (contact_type, contact_identifier, reason)
   values ('email', 'fixture@example.invalid', 'Opted out')$$, 'active member may suppress a contact');
 select throws_ok($$delete from do_not_contact$$, '42501', null, 'suppression is protected from deletion');

@@ -13,3 +13,9 @@ Application tables use UUID primary keys and required `created_at` timestamps wi
 | `events`         | `event_type`, `origin` (`activity` or `security_audit`), JSON object `metadata` (defaults to empty)                          | `actor_id`, `lead_id`. Store operational identifiers and outcome information. Exclude secrets and contact payloads                                                                                                                        |
 
 Read the [schema](DATABASE_SCHEMA.md) for relationships, uniqueness, deletion and retention rules.
+
+## Phase 2B additions
+
+- `events.resource_id` and `events.request_id` are nullable UUIDs for resource and request correlation. `events.version` defaults to 1, including for existing rows.
+- `phase2_jobs` stores kind and resource ID, the enqueue actor, request ID, scoped idempotency key, requested and eligible execution times, status, attempt count, lease ID/expiry, a controlled safe error code and terminal time. The row is internal. The authenticated enqueue actor can read the limited job status DTO via the approved function.
+- The worker role has execute access to private claim and completion operations. It has no direct access to the job, lead or audit tables. Score and evidence publication stay closed until provenance operations ship with Intelligence.

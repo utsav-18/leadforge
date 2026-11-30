@@ -73,3 +73,5 @@ scripts/            Planned repository tooling
 Phase 1 adds private email/password login, sign-out and a protected developer dashboard. The production Supabase schema is deployed at migration `20261130000100`, and all three developer memberships are active. The shared PostgreSQL schema, RLS and integration tests live in `supabase/`. Lead discovery, enrichment, outreach and demos are planned.
 
 Follow the [development setup](docs/development/DEVELOPMENT_SETUP.md) and [Supabase runbook](supabase/README.md). See the [Phase 1 handoff](docs/development/PHASE_1_HANDOFF.md) for feature ownership and shared contracts.
+
+For Phase 2A, start with the [central project context](PROJECT_CONTEXT.md), [confirmed team ownership](TEAM.md) and [shared foundation design](docs/development/PHASE_2_SHARED_FOUNDATION.md). Implementation waits for approval.

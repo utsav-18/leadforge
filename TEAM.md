@@ -2,17 +2,17 @@
 
 LeadForge is maintained by a team of three full-stack developers. No developer is assigned exclusively to frontend, backend, database or AI work. Feature ownership provides focus and coordination, while each developer remains responsible for complete feature delivery across the stack.
 
-## Developer 1 — Lead Discovery
+## Manish Beniwal — Lead Discovery
 
 Owns the complete discovery feature.
 
-- Frontend: search forms, filters, lead listing and discovery status
+- Frontend: search forms, filters, CSV import, results, run history and discovery status
 - Backend: collection APIs, source adapters and discovery job initiation/status
 - Database: businesses, source records and discovery history
 - AI: business category classification and useful keyword expansion
 - Testing and documentation for the discovery workflow
 
-## Developer 2 — Lead Intelligence
+## Muskan Shrivastava — Lead Intelligence
 
 Owns the complete lead intelligence feature.
 
@@ -22,21 +22,23 @@ Owns the complete lead intelligence feature.
 - AI: pain-point, review and prioritisation analysis
 - Testing and documentation for intelligence workflows
 
-## Developer 3 — Outreach and Demo Generation
+## Utsav Raj — AI Outreach
 
-Owns the complete outreach and demo feature.
+Owns the complete AI Outreach slice. Demo generation is deferred.
 
-- Frontend: outreach dashboard, message editor, demo preview and follow-up management
-- Backend: email integration, WhatsApp-assisted workflow, follow-up jobs and demo services
-- Database: campaigns, messages, outreach history, demos and replies
-- AI: personalisation, website copy, demo content and reply suggestions
-- Testing and documentation for outreach and demos
+- Frontend: outreach dashboard, message editor, approval preview and follow-up management
+- Backend: delivery adapters, consent-checked WhatsApp handoff, suppression and reminder jobs
+- Database: outreach drafts, approvals, delivery history and suppression
+- AI: evidence-grounded messaging, subjects, tone and follow-up drafts
+- Testing and documentation for outreach
 
 ## Shared responsibilities
 
 All developers participate in architecture discussions, database reviews, API contracts, code reviews, integration testing, bug fixing, deployment and documentation. Feature ownership does not prevent shared implementation or reassignment.
 
 Each developer signs in with an individual account and receives the same application permissions through an active profile. Feature ownership is a team coordination decision. GitHub access and Supabase Dashboard access are managed separately. See [developer onboarding](docs/development/DEVELOPMENT_SETUP.md) for setup and sign-in.
+
+The [Phase 2 ownership matrix and estimates](docs/development/PHASE_2_PLAN.md#vertical-workloads) define owned files and branch names. Rotate integration coordination at foundation, contract validation and integration milestones. All three developers share migration review, security review and rollout preparation.
 
 ## Task allocation
 

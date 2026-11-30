@@ -19,6 +19,8 @@ The endpoint does not expose environment information or claim that external serv
 
 ## Planned feature areas
 
+The [Phase 2 shared contracts](PHASE_2_CONTRACTS.md) propose the initial Discovery, Intelligence and Outreach routes and their validation and error semantics.
+
 - Discovery campaigns and jobs
 - Lead listing, detail and qualification
 - Enrichment and scoring

@@ -2,6 +2,8 @@
 
 Phase 1 tables are defined in the [foundation migration](../../supabase/migrations/20261130000100_phase_1_foundation.sql). PostgreSQL is the source of truth for constraints and privileges.
 
+The Phase 2B branch adds [a forward migration](../../supabase/migrations/20261130000200_phase2_shared_foundation.sql) for durable job state, versioned activity metadata and controlled lead admission and transitions. It removes direct lead creation, campaign reassignment, stage, score and evidence writes from active client roles. The [migration plan](PHASE_2_MIGRATION_PLAN.md) describes the new API and worker grants. Hosted production still uses the deployed Phase 1 schema.
+
 ```mermaid
 erDiagram
     AUTH_USERS ||--o| PROFILES : identifies
