@@ -44,5 +44,7 @@ const databaseCodes: Record<string, ErrorCode> = {
 };
 
 export function databaseErrorCode(sqlState: string): ErrorCode {
-  return Object.hasOwn(databaseCodes, sqlState) ? databaseCodes[sqlState] : "PROVIDER_UNAVAILABLE";
+  return (
+    (Object.hasOwn(databaseCodes, sqlState) && databaseCodes[sqlState]) || "PROVIDER_UNAVAILABLE"
+  );
 }
