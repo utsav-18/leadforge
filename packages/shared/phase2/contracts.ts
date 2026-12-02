@@ -53,10 +53,10 @@ export type DiscoveryCandidate = {
   externalId: string;
   name: string;
   observedAt: string;
-  city?: string;
-  category?: string;
-  industryKey?: string;
-  website?: string;
+  city?: string | undefined;
+  category?: string | undefined;
+  industryKey?: string | undefined;
+  website?: string | undefined;
 };
 
 export type LeadSummary = {

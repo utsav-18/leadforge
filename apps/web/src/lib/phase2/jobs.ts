@@ -32,7 +32,7 @@ export async function enqueueMemberJob(client: MemberClient, input: EnqueueInput
       p_resource_id: checked.data.resourceId,
       p_request_id: checked.data.requestId,
       p_idempotency_key: checked.data.idempotencyKey,
-      p_not_before: checked.data.notBefore,
+      ...(checked.data.notBefore ? { p_not_before: checked.data.notBefore } : {}),
     })
     .single();
   if (error) return { ok: false as const, code: databaseErrorCode(error.code) };

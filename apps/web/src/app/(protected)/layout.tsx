@@ -1,17 +1,21 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { Button } from "@/components/ui/button";
-import { logout } from "@/features/auth/server/actions";
+import { NavLinks } from "@/components/app-shell/nav-links";
+import { UserMenu } from "@/components/app-shell/user-menu";
+import { Logo } from "@/components/brand/logo";
 import { requireMember } from "@/features/auth/server/membership";
 
 export default function ProtectedLayout({ children }: { children: React.ReactNode }) {
   return (
     <Suspense
       fallback={
-        <p role="status" className="p-6">
-          Checking access…
-        </p>
+        <div className="flex min-h-screen items-center justify-center">
+          <p role="status" className="text-muted-foreground flex items-center gap-3 text-sm">
+            <span className="border-brand size-4 animate-spin rounded-full border-2 border-t-transparent" />
+            Checking access…
+          </p>
+        </div>
       }
     >
       <MemberLayout>{children}</MemberLayout>
@@ -20,23 +24,33 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
 }
 
 async function MemberLayout({ children }: { children: React.ReactNode }) {
-  await requireMember();
+  const member = await requireMember();
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-6 py-8">
-      <header className="border-border mb-8 flex flex-wrap items-center justify-between gap-4 border-b pb-4">
-        <nav aria-label="Main navigation">
-          <Link href="/dashboard" className="font-medium underline-offset-4 hover:underline">
-            Dashboard
+    <div className="bg-muted/40 flex min-h-screen flex-col">
+      <a
+        href="#content"
+        className="bg-background sr-only z-50 rounded-md px-3 py-2 text-sm focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        Skip to content
+      </a>
+      <header className="bg-background/85 sticky top-0 z-40 border-b backdrop-blur">
+        <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-6 px-4 sm:px-6">
+          <Link href="/dashboard" aria-label="LeadForge dashboard" className="shrink-0">
+            <Logo />
           </Link>
-        </nav>
-        <form action={logout}>
-          <Button type="submit" variant="outline">
-            Sign out
-          </Button>
-        </form>
+          <nav aria-label="Main navigation" className="min-w-0 flex-1 overflow-x-auto">
+            <NavLinks />
+          </nav>
+          <UserMenu displayName={member.displayName} />
+        </div>
       </header>
-      {children}
+      <div id="content" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+        {children}
+      </div>
+      <footer className="text-muted-foreground mx-auto w-full max-w-6xl px-4 pb-6 text-xs sm:px-6">
+        LeadForge · internal team workspace
+      </footer>
     </div>
   );
 }
