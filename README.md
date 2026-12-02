@@ -70,10 +70,10 @@ scripts/            Planned repository tooling
 
 ## Current status
 
-Phase 1 adds private email/password login, sign-out and a protected developer dashboard. The shared hosted database records Phase 1 and Phase 2B and all three developer memberships are active. Lead Discovery is merged and its hosted SQL awaits corrective review. The schema, RLS and integration tests live in `supabase/`.
+Lead Discovery is deployed to the shared hosted project `gjzoeyockkcafpqniuin` after corrective PR #4 merged at `25a77e4`. All six migrations are applied, zero are pending, and all 11 application tables have RLS enabled. The maintenance window is closed. See the [post-deployment verification](docs/development/LEAD_DISCOVERY.md#hosted-deployment-verification) for account, login and test results.
 
-Everyday development uses the shared hosted Supabase project `gjzoeyockkcafpqniuin`. Configure the same hosted URL and publishable key in each ignored `apps/web/.env.local` and sign in with your existing individual account. Docker is optional for daily work. Run fixture mutations, migrations, security tests and destructive checks on isolated local Supabase or CI. Submit versioned SQL through GitHub PRs. Only Utsav approves and applies hosted migrations.
+Centralised hosted-first development is approved. Configure the shared hosted URL and publishable key in each ignored `apps/web/.env.local` and sign in with your existing individual account. Everyday app development works without Docker or local Supabase. Run fixture mutations, migration validation, security tests and destructive checks on isolated local Supabase or CI. Submit versioned SQL through GitHub PRs. Only Utsav approves and applies hosted migrations.
 
 Follow the [development setup](docs/development/DEVELOPMENT_SETUP.md) and [Supabase runbook](supabase/README.md). See the [Phase 1 handoff](docs/development/PHASE_1_HANDOFF.md) for feature ownership and shared contracts.
 
-For Phase 2A, start with the [central project context](PROJECT_CONTEXT.md), [confirmed team ownership](TEAM.md) and [shared foundation design](docs/development/PHASE_2_SHARED_FOUNDATION.md). Implementation waits for approval.
+The [Phase 2A plan](docs/development/PHASE_2_PLAN.md) and [shared foundation design](docs/development/PHASE_2_SHARED_FOUNDATION.md) record the planning and implementation decisions. See [team ownership](TEAM.md) for the module boundaries.

@@ -57,7 +57,7 @@ The MVP is documented in [MVP_SCOPE.md](docs/product/MVP_SCOPE.md) and starts wi
 
 ## Development workflow
 
-Everyday development uses the shared hosted Supabase project `gjzoeyockkcafpqniuin`. Configure the same hosted URL and publishable key in each ignored `apps/web/.env.local` and sign in with your existing individual account. Docker is optional for daily work. Run fixture mutations, migrations, security tests and destructive checks on isolated local Supabase or CI. Submit versioned SQL through GitHub PRs. Only Utsav approves and applies hosted migrations.
+Centralised hosted-first development is approved for the shared Supabase project `gjzoeyockkcafpqniuin`. Configure the same hosted URL and publishable key in each ignored `apps/web/.env.local` and sign in with your existing individual account. Everyday app development works without Docker or local Supabase. Run fixture mutations, migration validation, security tests and destructive checks on isolated local Supabase or CI. Submit versioned SQL through GitHub PRs. Only Utsav approves and applies hosted migrations.
 
 Use synthetic fixtures, mock AI and fake outreach delivery.
 
@@ -131,7 +131,11 @@ Use operational outcomes, not speculative SaaS metrics:
 
 ## Implementation status
 
-Phase 1 extends the runnable Next.js foundation with private Supabase Auth, active profiles, a protected dashboard, shared PostgreSQL migrations, RLS and local database tests. The public welcome and health endpoints remain available. All three developer profiles are active in production. See the [Phase 1 handoff](docs/development/PHASE_1_HANDOFF.md) for hosted verification and rollout checks. The team reports individual hosted sign-ins verified for all three developers. Phase 2B is deployed. Lead Discovery is merged and its hosted database rollout awaits corrective review. Intelligence, real AI providers, outreach delivery and demos remain future work.
+Phase 1 introduced private Supabase Auth, active profiles, a protected dashboard, shared PostgreSQL migrations, RLS and local database tests. The [Phase 1 handoff](docs/development/PHASE_1_HANDOFF.md) preserves the team's earlier hosted sign-in and rollout checks. The public welcome and health endpoints remain available.
+
+Phase 2B and corrected Lead Discovery are deployed. Corrective PR #4 merged at `25a77e4`. Hosted Supabase records all six migrations with zero pending, and all 11 application tables have RLS enabled. All three permanent Auth accounts are confirmed and have active profiles. The [post-deployment verification](docs/development/LEAD_DISCOVERY.md#hosted-deployment-verification) records the successful existing-account login and Discovery access, 139 passing isolated database assertions, and the closed maintenance window. Individual end-to-end confirmation after this deployment is pending for the other two developers.
+
+Intelligence, real AI providers, outreach delivery and demos remain future work.
 
 ## Deferred possibilities
 
