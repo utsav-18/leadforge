@@ -29,7 +29,7 @@ export async function proxy(request: NextRequest) {
 
   if (
     !hasVerifiedSession &&
-    request.nextUrl.pathname.startsWith("/dashboard") &&
+    protectedPages.some((path) => request.nextUrl.pathname.startsWith(path)) &&
     (request.method === "GET" || request.method === "HEAD")
   ) {
     const login = NextResponse.redirect(new URL("/login", request.url));
@@ -41,4 +41,15 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/login", "/dashboard/:path*"] };
+const protectedPages = ["/dashboard", "/discovery"];
+
+// API routes are matched so sessions refresh; they authorize themselves and return JSON errors.
+export const config = {
+  matcher: [
+    "/login",
+    "/dashboard/:path*",
+    "/discovery/:path*",
+    "/api/campaigns/:path*",
+    "/api/discovery-runs/:path*",
+  ],
+};

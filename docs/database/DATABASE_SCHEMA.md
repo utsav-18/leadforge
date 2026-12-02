@@ -4,6 +4,8 @@ Phase 1 tables are defined in the [foundation migration](../../supabase/migratio
 
 The Phase 2B branch adds [a forward migration](../../supabase/migrations/20261130000200_phase2_shared_foundation.sql) for durable job state, versioned activity metadata and controlled lead admission and transitions. It removes direct lead creation, campaign reassignment, stage, score and evidence writes from active client roles. The [migration plan](PHASE_2_MIGRATION_PLAN.md) describes the new API and worker grants. Hosted production still uses the deployed Phase 1 schema.
 
+The Lead Discovery branch adds [campaign lifecycle enforcement](../../supabase/migrations/20261202000100_lead_discovery_campaigns.sql): a nullable `campaigns.industry_key`, a `created_at DESC, id DESC` index for cursor pagination, drafts as the only initial status, and a trigger that rejects invalid status transitions or edits to closed campaigns. [Discovery runs](../../supabase/migrations/20261202000200_lead_discovery_runs.sql) add `discovery_runs` (campaign FK, job FK, configuration snapshot, status, attempts and counts), `discovery_candidates` (unique per run, source and external ID, with an admission decision and review hints) and `business_source_identities` (unique source and external ID mapped to a business). Members read these tables through active-member RLS but cannot write them. Writes go through `discovery_start_run`, `discovery_complete_run` and `discovery_fail_run`. Repeated discovery preserves provenance through candidate rows; `leads.campaign_id` keeps its first-admission meaning. See the [Discovery runbook](../development/LEAD_DISCOVERY.md).
+
 ```mermaid
 erDiagram
     AUTH_USERS ||--o| PROFILES : identifies

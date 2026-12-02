@@ -3,6 +3,49 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      business_source_identities: {
+        Row: {
+          business_id: string;
+          created_at: string;
+          external_id: string;
+          first_run_id: string | null;
+          id: string;
+          source: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          business_id: string;
+          created_at?: string;
+          external_id: string;
+          first_run_id?: string | null;
+          id?: string;
+          source: string;
+        };
+        Update: {
+          business_id?: string;
+          created_at?: string;
+          external_id?: string;
+          first_run_id?: string | null;
+          id?: string;
+          source?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "business_source_identities_business_id_fkey";
+            columns: ["business_id"];
+            isOneToOne: false;
+            referencedRelation: "businesses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "business_source_identities_first_run_id_fkey";
+            columns: ["first_run_id"];
+            isOneToOne: false;
+            referencedRelation: "discovery_runs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       businesses: {
         Row: {
           address: string | null;
@@ -78,10 +121,12 @@ export type Database = {
       };
       campaigns: {
         Row: {
+          create_key: string | null;
           created_at: string;
           created_by: string | null;
           discovery_source: string;
           id: string;
+          industry_key: string | null;
           maximum_leads: number;
           name: string;
           niche: string;
@@ -91,10 +136,12 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          create_key?: string | null;
           created_at?: string;
           created_by?: string | null;
           discovery_source: string;
           id?: string;
+          industry_key?: string | null;
           maximum_leads: number;
           name: string;
           niche: string;
@@ -103,10 +150,12 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          create_key?: string | null;
           created_at?: string;
           created_by?: string | null;
           discovery_source?: string;
           id?: string;
+          industry_key?: string | null;
           maximum_leads?: number;
           name?: string;
           niche?: string;
@@ -120,6 +169,175 @@ export type Database = {
             columns: ["created_by"];
             isOneToOne: false;
             referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      discovery_candidates: {
+        Row: {
+          business_id: string | null;
+          category: string | null;
+          city: string | null;
+          created_at: string;
+          decision: string;
+          external_id: string;
+          id: string;
+          lead_id: string | null;
+          name: string;
+          observed_at: string;
+          occurrences: number;
+          review_hints: string[];
+          run_id: string;
+          source: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          business_id?: string | null;
+          category?: string | null;
+          city?: string | null;
+          created_at?: string;
+          decision: string;
+          external_id: string;
+          id?: string;
+          lead_id?: string | null;
+          name: string;
+          observed_at: string;
+          occurrences?: number;
+          review_hints?: string[];
+          run_id: string;
+          source: string;
+        };
+        Update: {
+          business_id?: string | null;
+          category?: string | null;
+          city?: string | null;
+          created_at?: string;
+          decision?: string;
+          external_id?: string;
+          id?: string;
+          lead_id?: string | null;
+          name?: string;
+          observed_at?: string;
+          occurrences?: number;
+          review_hints?: string[];
+          run_id?: string;
+          source?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "discovery_candidates_business_id_fkey";
+            columns: ["business_id"];
+            isOneToOne: false;
+            referencedRelation: "businesses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "discovery_candidates_lead_id_fkey";
+            columns: ["lead_id"];
+            isOneToOne: false;
+            referencedRelation: "leads";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "discovery_candidates_run_id_fkey";
+            columns: ["run_id"];
+            isOneToOne: false;
+            referencedRelation: "discovery_runs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      discovery_runs: {
+        Row: {
+          admitted: number;
+          attempts: number;
+          campaign_id: string;
+          config: NonNullable<Json>;
+          created_at: string;
+          created_by: string | null;
+          discovered: number;
+          duplicates: number;
+          existing: number;
+          finished_at: string | null;
+          id: string;
+          job_id: string | null;
+          keywords: string[];
+          pending_candidates: Json | null;
+          request_id: string;
+          safe_error: string | null;
+          skipped: number;
+          source: string;
+          status: string;
+          suppressed: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          admitted?: number;
+          attempts?: number;
+          campaign_id: string;
+          config: NonNullable<Json>;
+          created_at?: string;
+          created_by?: string | null;
+          discovered?: number;
+          duplicates?: number;
+          existing?: number;
+          finished_at?: string | null;
+          id?: string;
+          job_id?: string | null;
+          keywords?: string[];
+          pending_candidates?: Json | null;
+          request_id: string;
+          safe_error?: string | null;
+          skipped?: number;
+          source: string;
+          status?: string;
+          suppressed?: number;
+          updated_at?: string;
+        };
+        Update: {
+          admitted?: number;
+          attempts?: number;
+          campaign_id?: string;
+          config?: NonNullable<Json>;
+          created_at?: string;
+          created_by?: string | null;
+          discovered?: number;
+          duplicates?: number;
+          existing?: number;
+          finished_at?: string | null;
+          id?: string;
+          job_id?: string | null;
+          keywords?: string[];
+          pending_candidates?: Json | null;
+          request_id?: string;
+          safe_error?: string | null;
+          skipped?: number;
+          source?: string;
+          status?: string;
+          suppressed?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "discovery_runs_campaign_id_fkey";
+            columns: ["campaign_id"];
+            isOneToOne: false;
+            referencedRelation: "campaigns";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "discovery_runs_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "discovery_runs_job_id_fkey";
+            columns: ["job_id"];
+            isOneToOne: true;
+            referencedRelation: "phase2_jobs";
             referencedColumns: ["id"];
           },
         ];
@@ -409,6 +627,26 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      discovery_complete_run: {
+        Args: { p_candidates: Json; p_run_id: string };
+        Returns: undefined;
+      };
+      discovery_fail_run: {
+        Args: { p_retryable: boolean; p_run_id: string; p_safe_error: string };
+        Returns: undefined;
+      };
+      discovery_pending_candidates: { Args: { p_run_id: string }; Returns: Json };
+      discovery_start_run: {
+        Args: {
+          p_campaign_id: string;
+          p_candidates?: Json;
+          p_expected_updated_at: string;
+          p_idempotency_key: string;
+          p_keywords: string[];
+          p_request_id: string;
+        };
+        Returns: string;
+      };
       phase2_admit_lead: {
         Args: { p_business_id: string; p_campaign_id?: string };
         Returns: {
