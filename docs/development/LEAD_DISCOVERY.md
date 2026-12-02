@@ -1,6 +1,13 @@
 # Lead Discovery (Module A)
 
-**Owner** Manish Beniwal. **Status** Merged with synthetic and CSV sources. Hosted rollout awaits the reviewed authorization correction.
+**Owner** Manish Beniwal. **Status** Deployed with synthetic and CSV sources. Corrective [PR #4](https://github.com/utsav-18/leadforge/pull/4) merged at `25a77e4`.
+
+## Hosted deployment verification
+
+- Hosted Supabase project `gjzoeyockkcafpqniuin` records all six migrations — `20261130000100`, `20261130000200`, `20261202000100`, `20261202000150`, `20261202000200`, and `20261202000300`. The post-deployment dry run reported zero pending migrations.
+- All 11 application tables have RLS enabled. The hosted Discovery catalog matched isolated replay, and all 139 isolated database regression assertions passed.
+- All three permanent Auth accounts remain confirmed with active profiles. A manual sign-in using an existing account opened the dashboard and Discovery and successfully read the campaigns API. Individual end-to-end confirmation after this deployment is pending for the other two developers.
+- The maintenance window is closed. Centralised hosted-first development is approved and works without Docker or local Supabase for everyday app development. Keep fixture mutations and security testing on an isolated local stack or in CI.
 
 ## What it does
 
