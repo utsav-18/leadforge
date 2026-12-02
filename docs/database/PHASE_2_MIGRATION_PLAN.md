@@ -2,7 +2,7 @@
 
 **Status** Proposed. Production Phase 1 migration `20261130000100` is deployed and immutable. No migration or schema change is part of Phase 2A.
 
-Phase 2B implements sequence 1 in `20261130000200_phase2_shared_foundation.sql`. The public API functions are `phase2_admit_lead`, `phase2_transition_lead`, `phase2_enqueue_job` and `phase2_get_job`. The private `leadforge_worker` role has no login, no inheritance and no raw table access. No worker login, module migration, vendor credentials or hosted deployment are included. Review the staged migration and pgTAP cases before any separately authorized remote rollout.
+Phase 2B implements sequence 1 in `20261130000200_phase2_shared_foundation.sql`. The public API functions are `phase2_admit_lead`, `phase2_transition_lead`, `phase2_enqueue_job` and `phase2_get_job`. The private `leadforge_worker` role has no login, no inheritance and no raw table access. Phase 2B is deployed. A worker login and real provider credentials are deferred. Utsav reviews, approves and applies later hosted migrations after PR review.
 
 ## Existing objects and ownership
 

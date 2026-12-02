@@ -62,4 +62,4 @@ jobs:
       - name: Start local database
         run: supabase db start
       - name: Run database integration tests
-        run: supabase test db
+        run: supabase test db --local

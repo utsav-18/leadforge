@@ -10,6 +10,8 @@ Provide frontend, backend, AI, automation, database integration, local fixture t
 
 ## Shared implementation prerequisites
 
+Follow [hosted-first onboarding](../development/DEVELOPMENT_SETUP.md) for everyday work. Run migrations, security tests and fixture mutations on isolated local Supabase or CI. Utsav alone approves and applies reviewed hosted migrations.
+
 Apply `supabase/migrations/20261130000200_phase2_shared_foundation.sql` to the local stack. Use `getActiveMemberContext` in `apps/web/src/features/auth/server/membership.ts` for routes and `apps/web/src/lib/phase2/api-errors.ts` for typed failures.
 
 Use the analysis, evidence, score and transition validators in `packages/shared/phase2/schemas.ts`, the AI seam in `packages/ai/structured-output.ts` and the deterministic `packages/ai/mock-provider.ts`. Use `apps/web/src/test/phase2-fixtures.ts` for leads and evidence and `apps/web/src/test/phase2-helpers.ts` for deterministic retries. Enqueue `intelligence.analyze` through `apps/web/src/lib/phase2/jobs.ts` with an open lead ID. Use `phase2_transition_lead` with the observed lead timestamp and explicit manual-contact acknowledgement when needed. Score and evidence writes remain gated until Intelligence introduces a reviewed transactional provenance boundary.

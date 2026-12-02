@@ -40,6 +40,8 @@ Each developer signs in with an individual account and receives the same applica
 
 The [Phase 2 ownership matrix and estimates](docs/development/PHASE_2_PLAN.md#vertical-workloads) define owned files and branch names. Rotate integration coordination at foundation, contract validation and integration milestones. All three developers share migration review, security review and rollout preparation.
 
+LeadForge serves Naam Aur Daam. Use the shared hosted project with your existing individual login. All three developers review shared schema changes and coordinate writes. Utsav alone approves and applies hosted migrations.
+
 ## Task allocation
 
 - Split work by estimated complexity and integration risk, not equal task counts.

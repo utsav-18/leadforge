@@ -1,11 +1,11 @@
-# Developer Onboarding and Local Setup
+# Developer Onboarding
 
 ## Prerequisites
 
 - Node.js 24.13.0
 - pnpm 10.24.0
 - Git and approved access to the LeadForge repository
-- A running Docker engine for local Supabase
+- Docker only for optional isolated database testing
 
 The application versions are:
 
@@ -24,18 +24,13 @@ Node.js and pnpm versions are pinned in `package.json` and `.nvmrc`.
 
 ## Installation
 
-Clone with your own GitHub identity. While Phase 1 is under review, use the approved review branch once it is available on the remote. After merge, use the default branch as the starting point for new work.
+Clone with your own GitHub identity and start from current main.
 
 ```bash
 git clone https://github.com/utsav-18/leadforge.git
 cd leadforge
-```
-
-For a Phase 1 review checkout, once the branch is published:
-
-```bash
-git fetch origin
-git switch --track origin/feature/phase-1-foundation
+git switch main
+git pull --ff-only origin main
 ```
 
 ```bash
@@ -66,15 +61,15 @@ The app runs at `http://localhost:3000`. The health endpoint is `GET http://loca
 
 Create `apps/web/.env.local` from the repository's `.env.example` on a fresh checkout. If the file already exists, preserve its values before switching environments. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` as a pair from the same Supabase project. Restart the dev process after changing either value. Keep the environment file and Supabase CLI state out of Git. The app needs only the publishable key and never needs a service-role key, management token, or database password. See the [environment guide](../operations/ENVIRONMENT_VARIABLES.md).
 
-### Local development and authentication
+### Everyday hosted development
 
-1. Start Docker and run `npx --yes supabase@3.4.0 start` from the repository root. Get the local API URL and publishable key from `npx --yes supabase@3.4.0 status`. Copy only those two values into the app environment. CLI output can contain privileged local values, so keep it private.
-2. Open local Studio at `http://127.0.0.1:54323`. Create and confirm a disposable local Auth account, then use the local SQL Editor to create an active profile tied to that Auth UUID. The [Supabase runbook](../../supabase/README.md#provision-the-three-developers) includes the profile SQL. Verify the local target before running any SQL.
-3. Run `pnpm dev` and open `http://localhost:3000/login`. Use the local account's email and password. Confirm the dashboard shows your local profile, then sign out and revisit `/dashboard` to confirm it redirects to login.
+Everyday development uses the shared hosted Supabase project `gjzoeyockkcafpqniuin`. Configure the same hosted URL and publishable key in each ignored `apps/web/.env.local` and sign in with your existing individual account. Docker is optional for daily work. Run fixture mutations, migrations, security tests and destructive checks on isolated local Supabase or CI. Submit versioned SQL through GitHub PRs. Only Utsav approves and applies hosted migrations.
 
-### Approved hosted sign-in
+Get the URL and publishable key from Connect on the approved Supabase Dashboard project or from Utsav. Run `pnpm dev` and open `http://localhost:3000/login`. Keep existing accounts, passwords and memberships. Coordinate writes because records and schema are shared across branches.
 
-Use the production project URL and its matching publishable key from the approved project configuration. For hosted sign-in, use your individually provisioned account. An active profile grants application access independently of GitHub or Supabase Dashboard permissions. Contact the project maintainer if hosted access fails. Switch back to local Supabase before running database fixtures or authenticated browser tests.
+### Isolated database testing
+
+Start a disposable local stack only when needed. Follow the [Supabase runbook](../../supabase/README.md) for local fixture accounts. Keep your everyday hosted environment in place and pass the [test-only variables](TESTING_STRATEGY.md#local-authenticated-browser-tests) to Playwright.
 
 ## Playwright
 

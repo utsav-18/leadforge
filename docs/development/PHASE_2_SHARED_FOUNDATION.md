@@ -4,7 +4,7 @@
 
 ## Implementation handoff
 
-The foundation branch implements the files below. The forward migration is `supabase/migrations/20261130000200_phase2_shared_foundation.sql`. Use `getActiveMemberContext` from the membership module in JSON APIs and the existing `requireMember` helper for page redirects. Use `enqueueMemberJob` and `getMemberJob` with the authenticated request client. Workers have a private, no-login capability role for lease claim and completion. A runtime login and hosted grants are a separate deployment decision.
+The shared foundation is merged and deployed. It supplies the files below. The forward migration is `supabase/migrations/20261130000200_phase2_shared_foundation.sql`. Use `getActiveMemberContext` from the membership module in JSON APIs and the existing `requireMember` helper for page redirects. Use `enqueueMemberJob` and `getMemberJob` with the authenticated request client. Workers have a private, no-login capability role for lease claim and completion. A runtime login and hosted grants are a separate deployment decision.
 
 The job RPC accepts an active campaign ID for `discovery.run` and an open lead ID for `intelligence.analyze` and `outreach.remind`. The delivery kind is reserved in contracts. The queue rejects it until the approved Outreach migration adds its approval and suppression boundary. Job status lookups are scoped to the enqueue actor.
 

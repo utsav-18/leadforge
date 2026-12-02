@@ -4,7 +4,7 @@ LeadForge is an internal, three-developer feature-based project. Read [AGENTS.md
 
 ## Setup
 
-For the web application and local database workflows, follow [DEVELOPMENT_SETUP.md](docs/development/DEVELOPMENT_SETUP.md). Do not add services or credentials as part of an unrelated change.
+For hosted-first web development and isolated database testing, follow [DEVELOPMENT_SETUP.md](docs/development/DEVELOPMENT_SETUP.md). Do not add services or credentials as part of an unrelated change.
 
 ## Working branches
 
@@ -45,7 +45,7 @@ No unreviewed or failing changes should enter the main branch.
 
 ## Code review
 
-Review for behavior, security, privacy, maintainability and cross-feature compatibility. Challenge architectural changes, but keep unrelated cleanup out of the pull request. Database and external integration changes require explicit review.
+Review for behavior, security, privacy, maintainability and cross-feature compatibility. Challenge architectural changes, but keep unrelated cleanup out of the pull request. Submit database changes as versioned SQL through a pull request. Utsav alone approves and applies them to hosted Supabase. Use isolated local Supabase or CI for migration and security tests. External integration changes require explicit review.
 
 ## Testing
 

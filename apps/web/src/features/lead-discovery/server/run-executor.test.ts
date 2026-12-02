@@ -101,7 +101,7 @@ describe("in-process discovery run executor", () => {
     expect(malformed.fail).toHaveBeenCalledWith(fixtureIds.request, "INVALID_INPUT", false);
   });
 
-  it("admits reviewed CSV rows and flags shared phones without merging them", async () => {
+  it("completes a reviewed CSV without resubmitting candidate data", async () => {
     const rows = ["a", "b"].map((externalId) => ({
       source: "csv",
       externalId,
@@ -111,9 +111,7 @@ describe("in-process discovery run executor", () => {
     }));
     const store = fakeStore(summary({ source: "csv", keywords: [] }), rows);
     await executeRun(store, fixtureIds.request, provider);
-    const payload = store.complete.mock.calls[0]?.[1];
-    expect(payload).toHaveLength(2);
-    expect(payload?.map((item) => item.hints)).toEqual([["shared_phone"], ["shared_phone"]]);
+    expect(store.complete).toHaveBeenCalledWith(fixtureIds.request, null);
   });
 
   it("leaves the run queued when the admission transaction fails", async () => {

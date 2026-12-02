@@ -7,8 +7,9 @@
 - Use a forward migration for new behavior.
 - Add foreign keys and constraints for relationships.
 - Add indexes for demonstrated or documented query patterns.
-- Test migration up and rollback where rollback is safe.
-- Review production impact and backup requirements.
+- Validate fresh replay and upgrade on a disposable local stack or CI. Never automatically reset any database.
+- Review versioned migrations in GitHub PRs. Only Utsav approves and applies hosted changes after an explicit-target dry run.
+- Plan recovery for significant or destructive migrations. Routine development does not require manual backup and restore rehearsals.
 - Update [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) and [DATA_DICTIONARY.md](DATA_DICTIONARY.md).
 
 ## Safe changes

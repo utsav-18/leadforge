@@ -10,6 +10,8 @@ Provide frontend, backend, AI, automation, database integration, local fixture t
 
 ## Shared implementation prerequisites
 
+Follow [hosted-first onboarding](../development/DEVELOPMENT_SETUP.md) for everyday work. Run migrations, security tests and fixture mutations on isolated local Supabase or CI. Utsav alone approves and applies reviewed hosted migrations.
+
 Apply `supabase/migrations/20261130000200_phase2_shared_foundation.sql` to the local stack. Use `getActiveMemberContext` in `apps/web/src/features/auth/server/membership.ts` for routes and `apps/web/src/lib/phase2/api-errors.ts` for typed failures.
 
 Use `packages/shared/phase2/contracts.ts` and `schemas.ts` for campaign, identity and run DTOs. Use `packages/integrations/phase2/discovery.ts` and `packages/ai/mock-provider.ts` for offline discovery and keyword output. Take synthetic businesses and candidate fixtures from `apps/web/src/test/phase2-fixtures.ts` and use `apps/web/src/test/phase2-helpers.ts` for fake time and job retries. Enqueue `discovery.run` through `apps/web/src/lib/phase2/jobs.ts` with the active campaign ID. Use `phase2_admit_lead` for controlled admission after the foundation migration. Keep provider reconciliation and any new resource persistence in the Discovery slice.

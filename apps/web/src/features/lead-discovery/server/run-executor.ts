@@ -26,7 +26,7 @@ export type RunConfig = z.infer<typeof runConfig>;
 export interface RunStore {
   loadRun(runId: string): Promise<{ run: RunSummary; config: RunConfig } | null>;
   pendingCandidates(runId: string): Promise<unknown>;
-  complete(runId: string, payload: ReturnType<typeof toCompletionPayload>): Promise<void>;
+  complete(runId: string, payload: ReturnType<typeof toCompletionPayload> | null): Promise<void>;
   fail(runId: string, safeError: string, retryable: boolean): Promise<void>;
 }
 
@@ -58,14 +58,13 @@ export async function executeRun(
   const { run, config } = loaded;
   if (run.status !== "queued") return { ok: true, value: undefined };
 
-  let candidates: ImportedCandidate[];
+  let candidates: ImportedCandidate[] | null = null;
   if (run.source === "csv") {
     const pending = importedCandidates.safeParse(await store.pendingCandidates(run.id));
     if (!pending.success) {
       await store.fail(run.id, "INVALID_INPUT", false);
       return { ok: false, code: "INVALID_INPUT" };
     }
-    candidates = pending.data;
   } else {
     const provider = getProvider(run.source);
     if (!provider) {
@@ -89,7 +88,10 @@ export async function executeRun(
   }
 
   try {
-    await store.complete(run.id, toCompletionPayload(groupCandidates(candidates)));
+    await store.complete(
+      run.id,
+      candidates ? toCompletionPayload(groupCandidates(candidates)) : null,
+    );
     return { ok: true, value: undefined };
   } catch (error) {
     // The transaction rolled back; the run stays queued and can be resumed from history.

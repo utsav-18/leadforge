@@ -1,6 +1,6 @@
 # Lead Discovery (Module A)
 
-**Owner** Manish Beniwal · **Branch** `feature/lead-discovery` · **Status** Implemented locally with synthetic and CSV sources; awaiting review, local Supabase replay and integration.
+**Owner** Manish Beniwal. **Status** Merged with synthetic and CSV sources. Hosted rollout awaits the reviewed authorization correction.
 
 ## What it does
 
@@ -34,7 +34,7 @@ All routes require an active member and return the shared `{data}` or `{error: {
 | `GET /api/campaigns/:id/runs`         | Run history page                                                                                         |
 | `POST /api/campaigns/:id/imports`     | `{csv, expectedUpdatedAt}` for CSV campaigns. 202 with the run summary                                   |
 | `GET /api/discovery-runs/:id`         | `{run, candidates: {items, nextCursor}}`                                                                 |
-| `POST /api/discovery-runs/:id/resume` | Re-executes a queued run; finished runs are returned unchanged                                           |
+| `POST /api/discovery-runs/:id/resume` | The run owner can retry a queued run. Finished runs are returned unchanged.                              |
 
 **Contract deviation for review.** The contract lists `202 job` for run creation. Runs execute in-process, so the response carries the run summary with its `jobId` instead of a bare `JobRef`. CSV import is an added route.
 
@@ -43,21 +43,20 @@ All routes require an active member and return the shared `{data}` or `{error: {
 No job runner is approved yet, so runs execute **in-process** from the member's request:
 
 - `discovery_start_run` locks the campaign, checks `expectedUpdatedAt` and active status, enqueues a durable `discovery.run` job through `phase2_enqueue_job`, and records the run with a configuration snapshot. Replaying an idempotency key returns the original run.
-- The executor calls the provider (or reads the stored reviewed CSV rows) and submits one `discovery_complete_run` transaction. That transaction resolves identities, serializes admission per business, writes candidate decisions and counts, closes the queued job and appends `discovery.run.finished`.
+- Only the active owner of the run and its queued job may execute it or record failure. Other active members can read shared run history. PostgreSQL groups and admits the original stored CSV review, closes the queued job and records completion in one transaction.
+- A private digest detects changes to reviewed rows, including their order. It excludes the server-generated ingestion timestamp so normal HTTP retries compare equal. Queued legacy reviews are backfilled in place. A finished legacy CSV run with no staged rows rejects old-key replay because its original input cannot be verified.
 - Transient provider failures keep the run `queued` (up to 3 attempts). Permanent failures mark the run and job failed. A crash between start and completion leaves the run `queued`; use **Resume** in run history or `POST /api/discovery-runs/:id/resume`.
 
 **Shared-review item.** The Discovery completion and failure functions update the run's own `phase2_jobs` row so a future worker cannot execute it twice. The shared reviewer should confirm this, or replace it with the runner integration.
 
-## Run locally
+## Development and isolated walkthrough
 
-1. Start Docker, then `npx --yes supabase@3.4.0 start` and `npx --yes supabase@3.4.0 db reset` to replay all migrations.
+1. Use [hosted-first onboarding](DEVELOPMENT_SETUP.md) for ordinary development. Start a disposable local stack for this walkthrough because it writes fixtures.
 2. Run `npx --yes supabase@3.4.0 test db --local` to run the pgTAP suites.
-3. Put the local API URL and publishable key in `apps/web/.env.local`, provision an active profile (see the [Supabase runbook](../../supabase/README.md)), then run `pnpm dev`.
+3. Provision an isolated fixture account and give the app process the local URL and publishable key. Preserve the hosted environment file. See the [Supabase runbook](../../supabase/README.md).
 4. Walkthrough: create a Health campaign for `Jaipur` with the `Synthetic fixtures` source, activate it, suggest keywords and remove the location-specific ones (keep `Dental clinics`), and start a run. Start a second run with the same keyword: earlier businesses appear as `existing_lead`. For CSV, create a CSV-source campaign and import a file with two rows that share a phone number. Both are admitted, and both are flagged for review.
 
 ## Open items
 
-- Regenerate `packages/shared/database.types.ts` from the replayed schema. Discovery additions were written by hand.
-- The shared-file changes (proxy matcher, navigation link, strict TypeScript base config and its three fixes) belong in the coordinated integration PR.
 - Rate limiting is not implemented. Runs are bounded (100 leads, 200 CSV rows, 10 keywords, 30-second provider timeout).
 - Real discovery providers (Apify or official APIs) need their ADR, source-rights review and credentials before `getDiscoveryProvider` can return them.

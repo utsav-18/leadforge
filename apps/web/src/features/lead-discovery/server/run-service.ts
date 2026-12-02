@@ -15,16 +15,17 @@ import { decodeCursor, descendingAfter, encodeCursor } from "./cursor";
 import { getDiscoveryProvider } from "./fixture-catalog";
 import { executeRun, runConfig, StoreError, type RunStore } from "./run-executor";
 
-export function createRunStore(client: MemberClient): RunStore {
+export function createRunStore(client: MemberClient, actorId: string): RunStore {
   return {
     async loadRun(runId) {
       const { data, error } = await client
         .from("discovery_runs")
-        .select(`${runColumns}, config`)
+        .select(`${runColumns}, config, created_by`)
         .eq("id", runId)
         .maybeSingle();
       if (error) throw new StoreError(databaseErrorCode(error.code));
       if (!data) return null;
+      if (data.created_by !== actorId) throw new StoreError("FORBIDDEN");
       const config = runConfig.safeParse(data.config);
       if (!config.success) throw new StoreError("PROVIDER_UNAVAILABLE");
       return { run: toRunSummary(data), config: config.data };
@@ -72,7 +73,7 @@ export async function startRun(
   client: MemberClient,
   campaignId: string,
   input: { keywords: string[]; expectedUpdatedAt: string; candidates?: ImportedCandidate[] },
-  options: { idempotencyKey: string; requestId: string },
+  options: { actorId: string; idempotencyKey: string; requestId: string },
 ): Promise<ServiceResult<RunSummary>> {
   if (!id.safeParse(campaignId).success) return fail("NOT_FOUND");
   const { data: runId, error } = await client.rpc("discovery_start_run", {
@@ -84,19 +85,21 @@ export async function startRun(
     ...(input.candidates && { p_candidates: input.candidates }),
   });
   if (error) return fail(databaseErrorCode(error.code));
-  return resumeRun(client, runId);
+  return resumeRun(client, runId, options.actorId);
 }
 
 /** Executes a queued run (no-op when finished) and returns its current state. */
 export async function resumeRun(
   client: MemberClient,
   runId: string,
+  actorId: string,
 ): Promise<ServiceResult<RunSummary>> {
   if (!id.safeParse(runId).success) return fail("NOT_FOUND");
   try {
-    const executed = await executeRun(createRunStore(client), runId, getDiscoveryProvider);
+    const executed = await executeRun(createRunStore(client, actorId), runId, getDiscoveryProvider);
     if (!executed.ok && executed.code === "NOT_FOUND") return executed;
-  } catch {
+  } catch (error) {
+    if (error instanceof StoreError && error.code === "FORBIDDEN") return fail(error.code);
     // Failure is reflected by the run remaining queued; report its current state below.
   }
   return getRun(client, runId);

@@ -1,6 +1,6 @@
 # LeadForge Project Context
 
-LeadForge is the internal lead-generation and freelance-project operations platform for a three-developer team. LeadForge temporarily uses this project name; no agency name has been decided.
+LeadForge is the internal lead-generation and freelance-project operations platform for a three-developer team. LeadForge serves Naam Aur Daam, the team's freelance agency.
 
 ## Product vision
 
@@ -22,7 +22,7 @@ The system is intended to reduce repetitive research and preparation while keepi
 - It is not being developed as a SaaS product.
 - It must not support subscriptions, customer plans, customer billing, multi-tenancy, public onboarding, reselling or white-labeling.
 - The target users are the three internal developers.
-- The agency name remains unspecified.
+- The agency is Naam Aur Daam.
 
 ## Problem statement
 
@@ -54,6 +54,12 @@ Freelancers spend substantial time discovering businesses, checking whether they
 ## MVP scope
 
 The MVP is documented in [MVP_SCOPE.md](docs/product/MVP_SCOPE.md) and starts with the application and data foundations, followed by discovery, intelligence, AI personalisation, outreach and demo generation. Improvement work follows after those modules are stable.
+
+## Development workflow
+
+Everyday development uses the shared hosted Supabase project `gjzoeyockkcafpqniuin`. Configure the same hosted URL and publishable key in each ignored `apps/web/.env.local` and sign in with your existing individual account. Docker is optional for daily work. Run fixture mutations, migrations, security tests and destructive checks on isolated local Supabase or CI. Submit versioned SQL through GitHub PRs. Only Utsav approves and applies hosted migrations.
+
+Use synthetic fixtures, mock AI and fake outreach delivery.
 
 ## Planned architecture
 
@@ -125,7 +131,7 @@ Use operational outcomes, not speculative SaaS metrics:
 
 ## Implementation status
 
-Phase 1 extends the runnable Next.js foundation with private Supabase Auth, active profiles, a protected dashboard, shared PostgreSQL migrations, RLS and local database tests. The public welcome and health endpoints remain available. All three developer profiles are active in production. See the [Phase 1 handoff](docs/development/PHASE_1_HANDOFF.md) for hosted verification and rollout checks. The team reports individual hosted sign-ins verified for all three developers. Phase 2A is planning only. Discovery, scoring, AI, outreach, jobs and demos remain future work.
+Phase 1 extends the runnable Next.js foundation with private Supabase Auth, active profiles, a protected dashboard, shared PostgreSQL migrations, RLS and local database tests. The public welcome and health endpoints remain available. All three developer profiles are active in production. See the [Phase 1 handoff](docs/development/PHASE_1_HANDOFF.md) for hosted verification and rollout checks. The team reports individual hosted sign-ins verified for all three developers. Phase 2B is deployed. Lead Discovery is merged and its hosted database rollout awaits corrective review. Intelligence, real AI providers, outreach delivery and demos remain future work.
 
 ## Deferred possibilities
 

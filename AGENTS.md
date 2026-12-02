@@ -6,6 +6,12 @@ LeadForge is an internal AI-assisted lead generation and freelance operations pl
 
 Before significant work, read [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md). Before changing a subsystem, read its architecture document and inspect existing implementation. If documentation conflicts with code, investigate and report the conflict; do not silently choose one side.
 
+## Hosted-first development
+
+Everyday development uses the shared hosted Supabase project `gjzoeyockkcafpqniuin`. Configure the same hosted URL and publishable key in each ignored `apps/web/.env.local` and sign in with your existing individual account. Docker is optional for daily work. Run fixture mutations, migrations, security tests and destructive checks on isolated local Supabase or CI. Submit versioned SQL through GitHub PRs. Only Utsav approves and applies hosted migrations.
+
+Keep existing developer accounts, passwords and memberships during onboarding. Never automatically apply hosted migrations or reset any database. Plan recovery for significant or destructive changes. Use synthetic fixtures and mock AI. Real outreach delivery requires explicit approval.
+
 ## Planned stack
 
 - Next.js App Router, TypeScript, Tailwind CSS and shadcn/ui
@@ -133,7 +139,7 @@ A change is done when requested behavior works, relevant tests pass, no unrelate
 - `pnpm test` runs Vitest unit tests.
 - `pnpm test:e2e` runs the Playwright Chromium smoke test.
 
-## Phase 1 database commands
+## Isolated database test commands
 
 - `npx --yes supabase@3.4.0 start` starts local Auth and PostgreSQL.
 - `npx --yes supabase@3.4.0 test db --local` runs constraint and RLS tests against local Supabase.

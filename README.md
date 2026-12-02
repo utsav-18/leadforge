@@ -1,6 +1,6 @@
 # LeadForge
 
-LeadForge is an internal AI-powered lead discovery and outreach platform for our three-person development team. It helps the team find businesses that may need digital services, analyse opportunities, prepare personalised outreach, create sample demos, and manage prospects through freelance project delivery.
+LeadForge is an internal AI-powered lead discovery and outreach platform for the three developers at Naam Aur Daam. It helps the team find businesses that may need digital services, analyse opportunities, prepare personalised outreach, create sample demos, and manage prospects through freelance project delivery.
 
 **LeadForge is an internal tool, not a SaaS product.** It must not include subscriptions, paid plans, customer billing, customer workspaces, public onboarding, white-label features, or a marketplace. LeadForge may support only the internal team and its freelance operations.
 
@@ -70,7 +70,9 @@ scripts/            Planned repository tooling
 
 ## Current status
 
-Phase 1 adds private email/password login, sign-out and a protected developer dashboard. The production Supabase schema is deployed at migration `20261130000100`, and all three developer memberships are active. The shared PostgreSQL schema, RLS and integration tests live in `supabase/`. Lead discovery, enrichment, outreach and demos are planned.
+Phase 1 adds private email/password login, sign-out and a protected developer dashboard. The shared hosted database records Phase 1 and Phase 2B and all three developer memberships are active. Lead Discovery is merged and its hosted SQL awaits corrective review. The schema, RLS and integration tests live in `supabase/`.
+
+Everyday development uses the shared hosted Supabase project `gjzoeyockkcafpqniuin`. Configure the same hosted URL and publishable key in each ignored `apps/web/.env.local` and sign in with your existing individual account. Docker is optional for daily work. Run fixture mutations, migrations, security tests and destructive checks on isolated local Supabase or CI. Submit versioned SQL through GitHub PRs. Only Utsav approves and applies hosted migrations.
 
 Follow the [development setup](docs/development/DEVELOPMENT_SETUP.md) and [Supabase runbook](supabase/README.md). See the [Phase 1 handoff](docs/development/PHASE_1_HANDOFF.md) for feature ownership and shared contracts.
 

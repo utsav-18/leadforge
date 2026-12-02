@@ -255,6 +255,7 @@ export type Database = {
           config: NonNullable<Json>;
           created_at: string;
           created_by: string | null;
+          csv_payload_digest: string | null;
           discovered: number;
           duplicates: number;
           existing: number;
@@ -279,6 +280,7 @@ export type Database = {
           config: NonNullable<Json>;
           created_at?: string;
           created_by?: string | null;
+          csv_payload_digest?: string | null;
           discovered?: number;
           duplicates?: number;
           existing?: number;
@@ -302,6 +304,7 @@ export type Database = {
           config?: NonNullable<Json>;
           created_at?: string;
           created_by?: string | null;
+          csv_payload_digest?: string | null;
           discovered?: number;
           duplicates?: number;
           existing?: number;

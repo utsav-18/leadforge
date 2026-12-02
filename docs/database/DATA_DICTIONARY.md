@@ -22,6 +22,8 @@ Read the [schema](DATABASE_SCHEMA.md) for relationships, uniqueness, deletion an
 
 ## Lead Discovery additions
 
+Staged CSV rows and their idempotency digest are private. A run owner may read their own queued stage. CSV completion uses the stored reviewed rows. The digest detects changed input after staging is cleared. Active members retain shared history.
+
 - `campaigns.industry_key` is a nullable lookup key. `campaigns.create_key` is an optional idempotency key, unique per creator.
 - `discovery_runs`: `campaign_id`, `source`, `keywords` (up to 10), `config` snapshot, `status` (`queued`, `succeeded`, `failed`), `attempts` (0–3), `request_id` and nonnegative counts (`discovered`, `admitted`, `existing`, `duplicates`, `suppressed`, `skipped`). Optional fields: `job_id`, `safe_error`, `finished_at` (set exactly when not queued) and `pending_candidates` (reviewed CSV rows, at most 200, cleared on completion and not readable by members).
 - `discovery_candidates`: `run_id`, `source`, `external_id`, `name`, `occurrences`, `decision` (`admitted`, `existing_lead`, `suppressed`, `skipped_limit`), `review_hints` (`shared_phone`, `similar_name`) and `observed_at`. Optional fields: `city`, `category`, `business_id` and `lead_id`. Unique per run, source and external ID.

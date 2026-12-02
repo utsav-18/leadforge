@@ -30,7 +30,7 @@ Playwright starts Next.js directly on loopback port `3100` and uses a separate b
 
 ### Local authenticated browser tests
 
-To exercise real sign-in and logout, provision disposable active and inactive developer accounts in local Supabase and configure `apps/web/.env.local`. Run `pnpm test:e2e` with `LEADFORGE_E2E_ACTIVE_EMAIL`, `LEADFORGE_E2E_INACTIVE_EMAIL`, and `LEADFORGE_E2E_PASSWORD` set in the test process. Both test accounts use this fixture password. The live browser tests skip without fixture credentials. Use local test accounts and keep the values out of Git.
+To exercise real sign-in and logout, provision disposable active and inactive developer accounts in local Supabase and set `LEADFORGE_TEST_SUPABASE_URL` and `LEADFORGE_TEST_SUPABASE_PUBLISHABLE_KEY` in the test process. The URL must be HTTP on `127.0.0.1` or `[::1]`. Playwright overrides the everyday environment and refuses fixture credentials without explicit local configuration. Run `pnpm test:e2e` with `LEADFORGE_E2E_ACTIVE_EMAIL`, `LEADFORGE_E2E_INACTIVE_EMAIL`, and `LEADFORGE_E2E_PASSWORD` set in the test process. Both test accounts use this fixture password. The live browser tests skip without fixture credentials. Use local test accounts and keep the values out of Git.
 
 ## Phase 2 proposed coverage
 
