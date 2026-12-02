@@ -31,6 +31,8 @@ LeadForge processes internal team data and potentially sensitive business contac
 - Do not use RLS as a replacement for server validation.
 - Store migrations under version control and review production changes.
 
+Treat the hosted development database as shared business data. Use existing individual accounts and the hosted publishable key. Keep automated test mutations in disposable local or CI environments. Utsav alone approves and applies reviewed hosted migrations. Live AI and real outreach remain approval-gated.
+
 ## Contact data
 
 - Collect only information needed for the approved internal workflow.

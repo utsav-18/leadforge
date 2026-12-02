@@ -13,6 +13,8 @@
 - Require database, security or integration review where relevant.
 - Never merge failing or unreviewed work.
 
+Developers submit versioned SQL in a GitHub PR. Only Utsav approves and applies hosted migrations. Validate in CI or a disposable local database. Hosted schema changes can affect every branch, so record deployment dependencies in each PR.
+
 ## Commits
 
 - Use short imperative subjects.

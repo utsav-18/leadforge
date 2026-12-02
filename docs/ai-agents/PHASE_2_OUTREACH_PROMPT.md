@@ -10,6 +10,8 @@ Provide frontend, backend, AI, automation, database integration, local fixture t
 
 ## Shared implementation prerequisites
 
+Follow [hosted-first onboarding](../development/DEVELOPMENT_SETUP.md) for everyday work. Run migrations, security tests and fixture mutations on isolated local Supabase or CI. Utsav alone approves and applies reviewed hosted migrations.
+
 Apply `supabase/migrations/20261130000200_phase2_shared_foundation.sql` to the local stack. Use `getActiveMemberContext` in `apps/web/src/features/auth/server/membership.ts` for routes and `apps/web/src/lib/phase2/api-errors.ts` for typed failures.
 
 Use the draft, approval and delivery DTOs in `packages/shared/phase2/contracts.ts` and their validators in `schemas.ts`. Use `packages/ai/mock-provider.ts` and the fake adapter in `packages/integrations/phase2/delivery.ts` with the draft and approval fixtures in `apps/web/src/test/phase2-fixtures.ts`. Use `apps/web/src/test/phase2-helpers.ts` for deterministic retry tests. Enqueue `outreach.remind` through `apps/web/src/lib/phase2/jobs.ts` with an open lead ID. Delivery execution stays gated until an approved Outreach migration adds persistent approval and suppression checks.

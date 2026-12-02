@@ -1,6 +1,10 @@
 # Supabase
 
-## Local setup
+## Everyday hosted development
+
+Everyday development uses the shared hosted Supabase project `gjzoeyockkcafpqniuin`. Configure the same hosted URL and publishable key in each ignored `apps/web/.env.local` and sign in with your existing individual account. Docker is optional for daily work. Run fixture mutations, migrations, security tests and destructive checks on isolated local Supabase or CI. Submit versioned SQL through GitHub PRs. Only Utsav approves and applies hosted migrations.
+
+## Isolated local testing
 
 Install Docker with a running engine. Run these commands from the repository root using the official Supabase CLI via npm.
 
@@ -8,14 +12,16 @@ Install Docker with a running engine. Run these commands from the repository roo
 npx --yes supabase@3.4.0 start
 npx --yes supabase@3.4.0 status
 npx --yes supabase@3.4.0 migration up --local
-npx --yes supabase@3.4.0 test db
+npx --yes supabase@3.4.0 test db --local
 ```
 
-Copy `.env.example` to `apps/web/.env.local`. Use the local API URL and publishable key from status. The CLI may also print privileged local secrets. Keep those out of the app environment.
+Keep the hosted `apps/web/.env.local` in place. For Playwright pass the loopback URL and publishable key as test-only variables using the [local browser test instructions](../docs/development/TESTING_STRATEGY.md#local-authenticated-browser-tests). Use only the publishable key from local status.
 
-Use `npx --yes supabase@3.4.0 db reset --local` to rebuild a disposable local database and replay migrations. This erases local accounts and data. Local signup and seeding are disabled. Use local Studio to provision test accounts. Use `npx --yes supabase@3.4.0 stop` to stop the stack.
+Use a new disposable stack for a fresh replay. Keep automated fixture writes, security tests and destructive checks on disposable databases. Local signup and seeding are disabled. Use local Studio to provision test accounts. Use `npx --yes supabase@3.4.0 stop` to stop the stack.
 
 ## Provision the three developers
+
+The current hosted accounts and memberships are permanent. The procedure below is a reference for isolated local fixtures or separately approved membership administration.
 
 1. In the existing approved Supabase project, disable **Allow new users to sign up** under Authentication. Enable the email provider for password sign-in and keep unused providers and anonymous sign-ins disabled. Use the same process in local Studio for test users.
 2. In **Authentication → Users**, have the project administrator create and confirm each verified team email address. Coordinate initial password setup privately, using a different strong random password for each user. Deliver any administrator-issued password through a secure one-time channel and coordinate password rotation through the administrator. The app supports password sign-in for provisioned accounts.
@@ -43,6 +49,8 @@ Use `npx --yes supabase@3.4.0 db reset --local` to rebuild a disposable local da
 
 ## Reviewed hosted migration
 
+Only Utsav can approve and apply migrations after GitHub PR review. Plan recovery for significant or destructive changes. Hosted applies and database resets are never automated.
+
 Run from the repository root. Confirm the project reference against the Dashboard and the hosted URL configured in `apps/web/.env.local`. Authenticate using the interactive CLI flow and keep authentication material out of Git and chat.
 
 ```powershell
@@ -53,13 +61,28 @@ npx --yes supabase@3.4.0 migration list --remote
 npx --yes supabase@3.4.0 db push --remote --dry-run --skip-vault
 ```
 
-CLI 3.4.0 targets the local database by default, even in a linked repository. Check the target on every hosted operation. Before the first deployment, confirm that `authenticated` has `USAGE` on `public`, the seven Phase 1 tables and `leadforge_private` do not yet exist, and `20261130000100_phase_1_foundation.sql` is the only pending migration. Stop on unexpected history or schema objects.
+CLI 3.4.0 targets the local database by default, even in a linked repository. Check the target on every hosted operation. Compare history and catalog prerequisites with the approved migration before every hosted apply. Stop on unexpected history or schema objects.
 
 After explicit deployment approval, run `npx --yes supabase@3.4.0 db push --remote --skip-vault` and confirm the applied version with `npx --yes supabase@3.4.0 migration list --remote`. Use `db query --remote --read-only` for hosted catalog checks. Verify hosted Auth and Data API settings separately in the Dashboard. Keep `public` exposed and `leadforge_private` outside the Data API. Use disposable local data for reset and test commands.
 
+### Discovery corrective rollout
+
+The original Campaigns and Runs files stay intact. Starting from hosted Phase 2B, Utsav must confirm this exact order in the dry run:
+
+1. `20261202000100_lead_discovery_campaigns.sql`
+2. `20261202000150_discovery_rollout_guard.sql`
+3. `20261202000200_lead_discovery_runs.sql`
+4. `20261202000300_discovery_run_authorisation.sql`
+
+Use a quiet window. The guard temporarily closes active-member app access before the original Runs grants can take effect. The correction restores access in the same transaction as the new checks. Auth accounts and memberships stay intact. If the apply stops after the guard, keep access closed, inspect history and the catalog, and finish the reviewed correction before reopening.
+
+Developers whose isolated stacks already applied both original files can run `npx --yes supabase@3.4.0 migration up --local --include-all` against the intended local stack. The historical guard is a no-op when the original Runs functions already exist. The correction scopes access and backfills queued CSV digests in place. Fresh replay runs the full order.
+
+After a separately approved hosted apply, verify the helper reopened, migration history shows no pending files, the existing developers can sign in, and shared campaign and run history is readable. Keep security mutations and concurrency fixtures on isolated local stacks.
+
 ## Hosted Phase 1 verification
 
-Production project `gjzoeyockkcafpqniuin` records migration `20261130000100`. Supabase CLI 3.4.0 reported the same local and remote version, and a post-deployment dry run reported no pending migrations, seeds or custom roles.
+At the Phase 1 handoff, production project `gjzoeyockkcafpqniuin` recorded migration `20261130000100`. The post-deployment dry run at that point reported no pending migrations, seeds or custom roles.
 
 Read-only catalog inspection confirmed the seven application tables, RLS on all seven, the 16 reviewed policies, nine foreign keys, 20 indexes, five enums and four timestamp triggers. Effective table and column grants matched the migration. The membership helper uses an empty search path and grants execution to `authenticated`. The timestamp trigger function runs as invoker and neither client role can execute it directly.
 

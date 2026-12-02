@@ -1,6 +1,6 @@
 # Phase 1 Handoff
 
-Production Supabase has migration `20261130000100` applied, with no further migrations pending. The [Supabase runbook](../../supabase/README.md#hosted-phase-1-verification) records the catalog and signed-out checks.
+At the Phase 1 handoff, production Supabase had migration `20261130000100` applied, with no further migrations pending. The [Supabase runbook](../../supabase/README.md#hosted-phase-1-verification) records the catalog and signed-out checks.
 
 The account operator reported all nine hosted inactive-member checks passed for the first developer, including valid Auth credentials, row denial and dashboard rejection. The operator subsequently reported all 12 active-session checks passed for the same developer. These covered Auth and UUID verification, the active profile, authenticated reads on all seven tables, dashboard reload, explicit access and refresh token rotation, dashboard access with the refreshed session, and logout followed by dashboard denial.
 
