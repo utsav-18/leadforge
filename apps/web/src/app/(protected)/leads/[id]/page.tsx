@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { CrmEditor } from "@/features/lead-intelligence/components/crm-editor";
+import { AnalysisHistory } from "@/features/lead-intelligence/components/analysis-history";
+import { readAnalyses } from "@/features/lead-intelligence/server/analyses";
 import { listAssignees } from "@/features/lead-intelligence/server/crm";
 import { ScoreBreakdown } from "@/features/lead-intelligence/components/score-breakdown";
 import {
@@ -17,7 +19,7 @@ import {
 import { requireIntelligenceMember } from "@/features/lead-intelligence/server/access";
 import { getLead } from "@/features/lead-intelligence/server/reads";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ history?: string }> };
 
 export default function LeadPage(props: Props) {
   return (
@@ -29,11 +31,15 @@ export default function LeadPage(props: Props) {
   );
 }
 
-async function LeadDetail({ params }: Props) {
+async function LeadDetail({ params, searchParams }: Props) {
   const { client } = await requireIntelligenceMember();
-  const [result, assignees] = await Promise.all([
-    getLead(client, (await params).id),
+  const { id } = await params;
+  const query = await searchParams;
+  const cursor = typeof query.history === "string" ? query.history : undefined;
+  const [result, assignees, history] = await Promise.all([
+    getLead(client, id),
     listAssignees(client),
+    readAnalyses(client, id, 5, cursor),
   ]);
   if (!result.ok) {
     if (result.code === "NOT_FOUND") notFound();
@@ -109,13 +115,20 @@ async function LeadDetail({ params }: Props) {
             View business profile
           </Link>
         </section>
-        <ScoreBreakdown score={summary.score} />
+        <ScoreBreakdown score={summary.score} revision={result.scores[0]} />
       </div>
       <CrmEditor
         key={summary.updatedAt}
         lead={summary}
         notes={notes ?? ""}
         assignees={assignees.data}
+      />
+      <AnalysisHistory
+        leadId={id}
+        updatedAt={summary.updatedAt}
+        stage={summary.stage}
+        history={history}
+        paged={Boolean(cursor)}
       />
       <section className={panel} aria-labelledby="evidence-history">
         <h2 className="font-semibold" id="evidence-history">

@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@leadforge/database";
 
 import type { LeadSummary } from "../../../../../../packages/shared/phase2/contracts";
-import { id } from "../../../../../../packages/shared/phase2/schemas";
+import { id, scoreRevision } from "../../../../../../packages/shared/phase2/schemas";
 import type { LeadListQuery } from "../query";
 import { encodeLeadCursor, leadCursorFilter } from "./lead-cursor";
 
@@ -76,14 +76,33 @@ export async function getLead(client: MemberClient, leadId: string) {
   if (error) return unavailable;
   if (!data) return missing;
 
-  const signals = await client
-    .from("lead_signals")
-    .select("id,signal_type,description,detected_at,source")
-    .eq("lead_id", leadId)
-    .order("detected_at", { ascending: false })
-    .order("id", { ascending: false })
-    .limit(26);
+  const [signals, revisions] = await Promise.all([
+    client
+      .from("lead_signals")
+      .select("id,signal_type,description,detected_at,source")
+      .eq("lead_id", leadId)
+      .order("detected_at", { ascending: false })
+      .order("id", { ascending: false })
+      .limit(26),
+    client
+      .from("lead_score_versions")
+      .select("score,scorer_version,scored_at,factors")
+      .eq("lead_id", leadId)
+      .order("scored_at", { ascending: false })
+      .order("analysis_id", { ascending: false })
+      .limit(25),
+  ]);
   if (signals.error) return unavailable;
+  const scores = (revisions.data ?? []).flatMap(({ score, scorer_version, scored_at, factors }) => {
+    const result = scoreRevision.safeParse({
+      leadId,
+      score,
+      scorerVersion: scorer_version,
+      scoredAt: scored_at,
+      factors,
+    });
+    return result.success ? [result.data] : [];
+  });
 
   return {
     ok: true,
@@ -94,6 +113,7 @@ export async function getLead(client: MemberClient, leadId: string) {
     notes: data.notes,
     evidence: signals.data.slice(0, 25),
     hasMoreEvidence: signals.data.length > 25,
+    scores,
   } as const;
 }
 

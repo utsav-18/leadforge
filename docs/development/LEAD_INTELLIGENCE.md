@@ -6,17 +6,19 @@ Muskan Shrivastava owns the lead intelligence slice. See the [onboarding record]
 
 Open `/leads` after signing in as an active team member. Search by business name, filter by CRM stage or leads assigned to you, and sort by creation date or score. The lead page links to its business profile and Discovery campaign when available. The business profile lists its imported website attributes, sources, and associated leads. Imported attributes describe source records.
 
-The lead page shows the current score projection and the latest 25 recorded observations. An unscored lead displays an explicit empty state. A legacy score without a recorded revision displays the score and an explanation that no breakdown exists. Analysis revisions and evidence-backed scoring require the coordinated storage and provenance operations described in the [migration plan](../database/PHASE_2_MIGRATION_PLAN.md).
+The lead page shows the current score projection, its latest recorded breakdown, analysis history, and the latest 25 observations. An unscored lead displays an explicit empty state. A legacy score without a recorded revision displays the score and an explanation that no breakdown exists.
 
 ## Read API
 
 The read routes use the existing active-member guard, request-scoped Supabase client, row-level policies, and Phase 2 response envelope. Responses are private and uncached.
 
-| Route                     | Result                                                                                                    |
-| ------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `GET /api/leads`          | Shared lead summaries. Accepts `stage`, `assignedTo`, `q`, `sort`, `limit`, and a filter-scoped `cursor`. |
-| `GET /api/leads/:id`      | Lead summary, business summary, score revisions when available, and recorded evidence IDs.                |
-| `GET /api/businesses/:id` | Business summary, source names, and up to 25 most recent related leads.                                   |
+| Route                          | Result                                                                                                                                |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/leads`               | Shared lead summaries. Accepts `stage`, `assignedTo`, `q`, `sort`, `limit`, and a filter-scoped `cursor`.                             |
+| `GET /api/leads/:id`           | Lead summary, business summary, score revisions when available, and recorded evidence IDs.                                            |
+| `GET /api/businesses/:id`      | Business summary, source names, and up to 25 most recent related leads.                                                               |
+| `POST /api/leads/:id/analyses` | Accepts `expectedUpdatedAt` and an `Idempotency-Key`. Returns the accepted job with HTTP 202.                                         |
+| `GET /api/leads/:id/analyses`  | Accepts `limit` and a lead-scoped `cursor`. Returns job status, observations, score revisions, evidence IDs, and opportunity results. |
 
 The default page size is 25 and the maximum is 100. Newest and oldest sort by creation time and ID. Score order places unscored leads last and uses newest order for ties. List cursors reject incompatible filters and order. The API omits contact fields, notes, and raw evidence payloads.
 
@@ -36,13 +38,20 @@ The local `intelligence-v1` calculation takes classified evidence for one lead a
 
 The synthetic analysis service combines the calculation with the shared deterministic mock provider and structured output validation. It passes only the evidence references supporting the score. Recommendations map the same factors to freelance services and retain the supporting IDs. A malformed summary or foreign evidence reference returns `INVALID_OUTPUT` for the opportunity while preserving the deterministic score result. Run the Intelligence unit tests to exercise this workflow with a synthetic lead. The service runs without a database or a network connection.
 
-## Integration proposal for team review
+## Migration and worker boundary
 
-Migration timestamps and cross-slice security approval are pending. The proposal adds `website_analyses`, an analysis reference on `lead_signals`, and `lead_score_versions`. The production analysis routes, job dispatch, revision history, and score publication depend on this proposal.
+The coordinator reserved `20261206010000–20261206015959` for Module B. [The forward migration](../../supabase/migrations/20261206010000_lead_intelligence.sql) uses `20261206010000`, after the six baseline migrations through `20261202000300`. It creates `website_analyses`, `lead_score_versions`, a nullable same-lead analysis reference on `lead_signals`, and scoped worker functions. Hosted rollout remains with Utsav after PR review.
 
-1. **Submission.** In one transaction, derive the actor from the signed-in active member, lock the open lead, and compare its expected revision. Create the analysis intent and queue job together. Scope the idempotency key to the actor and operation. Return the existing job for the same request and reject a different payload using that key. Only jobs with a matching analysis intent are eligible for Intelligence processing.
-2. **Observation.** Review the isolation boundary before enabling public fetches. Use ordinary HTTP(S) page reads with a validated and pinned public destination, revalidate every redirect, deny private and reserved destinations, and bound content type, bytes, elapsed time, and concurrency. Record unavailable results with a safe reason and no score contribution.
-3. **Completion.** Give the approved worker execute access only. Validate the job kind, worker claim, unexpired lease, intent, expected lead revision and evidence ownership before publishing. Reject late or stale completions without changing the score. Write the approved evidence, score revision, current score projection, job result and `lead.analysis.finished` event in one transaction. Preserve the prior published revision on a failed observation.
-4. **Read and verify.** Return revisions with filter-scoped pagination and evidence IDs from the same analysis. Keep direct score, evidence, and audit writes revoked. Cover anonymous and inactive reads, lease expiry, duplicate submission, concurrent completion, stale revisions, cross-lead evidence, rollback, and compatibility with Discovery admission. Coordinate generated types after review.
+1. Submission derives the active actor from Auth, locks the lead, checks its revision, and creates the analysis and queue intent atomically. Replays return the existing job, a changed payload conflicts, and each lead can have one active analysis. An actor can submit up to ten analyses per minute.
+2. The separate worker claims an eligible job with a five-minute lease. It retries transient failures up to three attempts with backoff. Missing input, blocked destinations, and unsupported responses produce explicit unavailable results. The web process has member access only and does not fetch websites.
+3. The HTTP adapter uses public IPv4 DNS answers and connects to the validated numeric address while retaining the original TLS identity. It checks every redirect, drops query strings, bounds headers, body size, total elapsed time and concurrency, and discards the response body. Its current signals are an HTML response or a page returning HTTP 404 or 410. An imported missing URL alone earns no points. Configure worker egress separately before using public mode.
+4. Completion checks the live lease, original lead revision, membership, and evidence references. It publishes the job result, analysis, evidence, score revision and activity transactionally. A failed or unavailable observation preserves a prior score. Score and evidence writes remain unavailable to member sessions.
+5. Outreach can consume the read-only lead DTO and analysis history, including persisted score factors and evidence IDs. Discovery continues to own canonical business data and lead admission.
 
-Utsav and the integration reviewer need to allocate the migration timestamp and approve the shared job, event, and grant boundaries. Confirm admission compatibility with Manish and the evidence DTO with Outreach. The independent fixture workflow can be tested before those decisions.
+## Walk through the persisted fixture
+
+1. Apply the migrations to a disposable local stack and start the [restricted fixture worker](../../apps/worker/README.md). Start the web app with process-scoped loopback Supabase values.
+2. Sign in and import a synthetic business with the website `https://analysis-fixture.example.invalid/` through Discovery. Open its lead from `/leads`.
+3. Click **Request analysis**. Expect the queued status to advance to **Succeeded**, with an HTTP 404 observation, a score of **55 / 100**, supporting evidence, a mock opportunity summary, and a website repair recommendation.
+4. Qualify the lead and click **Request re-analysis**. After the worker finishes, confirm two revisions in **Analysis history** and the latest score on the lead. A PATCH using the old lead timestamp returns `STALE_VERSION`.
+5. Run the browser suite with `LEADFORGE_E2E_INTELLIGENCE=1` while the restricted fixture worker is running. The fixture observer consumes a recorded synthetic response and makes no public requests.

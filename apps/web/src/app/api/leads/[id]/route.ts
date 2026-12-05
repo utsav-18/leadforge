@@ -16,7 +16,7 @@ export function GET(_request: Request, { params }: { params: Promise<{ id: strin
     return intelligenceResponse({
       lead: result.summary,
       business: { id, name, category, city },
-      scores: [],
+      scores: result.scores,
       evidenceIds: result.evidence.map((record) => record.id),
     });
   });

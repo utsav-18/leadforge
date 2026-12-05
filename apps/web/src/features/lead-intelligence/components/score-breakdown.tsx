@@ -4,14 +4,18 @@ import { dateLabel, label, panel } from "./workspace";
 export function ScoreBreakdown({
   score,
   revision,
+  headingId = "score-breakdown",
+  heading = "Opportunity score",
 }: {
   score: number | null;
-  revision?: ScoreRevision;
+  revision?: ScoreRevision | undefined;
+  headingId?: string;
+  heading?: string;
 }) {
   return (
-    <section className={panel} aria-labelledby="score-breakdown">
-      <h2 className="font-semibold" id="score-breakdown">
-        Opportunity score
+    <section className={panel} aria-labelledby={headingId}>
+      <h2 className="font-semibold" id={headingId}>
+        {heading}
       </h2>
       <p className="mt-3 text-2xl font-semibold tabular-nums">
         {score === null ? "Unscored" : `${score} / 100`}
