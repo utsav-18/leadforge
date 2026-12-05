@@ -8,6 +8,8 @@ The deployed [Phase 2B migration](../../supabase/migrations/20261130000200_phase
 
 [Campaign lifecycle enforcement](../../supabase/migrations/20261202000100_lead_discovery_campaigns.sql) adds a nullable `campaigns.industry_key`, a `created_at DESC, id DESC` cursor index, and a trigger that rejects invalid status transitions or edits to closed campaigns. New campaigns start as drafts. [Discovery runs](../../supabase/migrations/20261202000200_lead_discovery_runs.sql) add `discovery_runs` for campaign, job, configuration, status, attempts and counts, `discovery_candidates` for per-run decisions and review hints, and `business_source_identities` for source identity mappings. Active-member RLS permits shared reads, and writes go through `discovery_start_run`, `discovery_complete_run` and `discovery_fail_run`. The [authorisation correction](../../supabase/migrations/20261202000300_discovery_run_authorisation.sql) scopes execution to the active owner and matching queued job and binds CSV completion to the staged review. Candidate rows preserve provenance across runs. `leads.campaign_id` retains the first admission's campaign.
 
+[Lead Intelligence](../../supabase/migrations/20261206010000_lead_intelligence.sql) adds one analysis per scoped job and one score revision per scored analysis. Composite foreign keys across analysis and lead IDs prevent evidence or scores from attaching to a different lead. Lead deletion is restricted while analysis history exists. The scoped worker can claim and complete analysis intents through private functions, and member-facing submission and history functions check active membership. The migration awaits hosted rollout.
+
 ```mermaid
 erDiagram
     AUTH_USERS ||--o| PROFILES : identifies

@@ -28,3 +28,9 @@ Staged CSV rows and their idempotency digest are private. A run owner may read t
 - `discovery_runs`: `campaign_id`, `source`, `keywords` (up to 10), `config` snapshot, `status` (`queued`, `succeeded`, `failed`), `attempts` (0–3), `request_id` and nonnegative counts (`discovered`, `admitted`, `existing`, `duplicates`, `suppressed`, `skipped`). Optional fields: `job_id`, `safe_error`, `finished_at` (set exactly when not queued) and `pending_candidates` (reviewed CSV rows, at most 200, cleared on completion and not readable by members).
 - `discovery_candidates`: `run_id`, `source`, `external_id`, `name`, `occurrences`, `decision` (`admitted`, `existing_lead`, `suppressed`, `skipped_limit`), `review_hints` (`shared_phone`, `similar_name`) and `observed_at`. Optional fields: `city`, `category`, `business_id` and `lead_id`. Unique per run, source and external ID.
 - `business_source_identities`: unique `source` and `external_id` mapped to `business_id`, plus an optional `first_run_id`.
+
+## Lead Intelligence additions
+
+- `website_analyses`: lead, business, job and requesting actor references, the expected lead revision, actor-scoped idempotency key, and private website snapshot. Completion can record observation status and reason, a timestamp, a validated mock summary, and evidence-linked recommendations. Member history omits the website snapshot and worker credentials.
+- `lead_signals.analysis_id`: nullable analysis reference for compatibility with existing evidence. A composite foreign key requires the analysis and signal to belong to the same lead. `website_reachable` records an observed HTML response.
+- `lead_score_versions`: one immutable scored result per analysis, with lead ID, integer score, scorer version, scoring time and evidence-linked factors. `leads.score` is updated in the same transaction as the revision.
