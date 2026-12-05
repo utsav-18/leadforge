@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { CrmEditor } from "@/features/lead-intelligence/components/crm-editor";
+import { listAssignees } from "@/features/lead-intelligence/server/crm";
 import { ScoreBreakdown } from "@/features/lead-intelligence/components/score-breakdown";
 import {
   dateLabel,
@@ -29,7 +31,10 @@ export default function LeadPage(props: Props) {
 
 async function LeadDetail({ params }: Props) {
   const { client } = await requireIntelligenceMember();
-  const result = await getLead(client, (await params).id);
+  const [result, assignees] = await Promise.all([
+    getLead(client, (await params).id),
+    listAssignees(client),
+  ]);
   if (!result.ok) {
     if (result.code === "NOT_FOUND") notFound();
     return (
@@ -56,7 +61,9 @@ async function LeadDetail({ params }: Props) {
             <dt className="text-muted-foreground">Stage</dt>
             <dd className="capitalize">{label(summary.stage)}</dd>
             <dt className="text-muted-foreground">Assigned to</dt>
-            <dd>{assignee ?? "Unassigned"}</dd>
+            <dd>
+              {assignee ?? (summary.assignedTo ? "Assigned member unavailable" : "Unassigned")}
+            </dd>
             <dt className="text-muted-foreground">Campaign</dt>
             <dd>
               {campaign ? (
@@ -104,6 +111,12 @@ async function LeadDetail({ params }: Props) {
         </section>
         <ScoreBreakdown score={summary.score} />
       </div>
+      <CrmEditor
+        key={summary.updatedAt}
+        lead={summary}
+        notes={notes ?? ""}
+        assignees={assignees.data}
+      />
       <section className={panel} aria-labelledby="evidence-history">
         <h2 className="font-semibold" id="evidence-history">
           Evidence history

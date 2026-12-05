@@ -96,6 +96,63 @@ test("an admitted business appears in the lead pipeline and details", async ({ p
   await expect(page.getByRole("heading", { name: "Opportunity score" })).toBeVisible();
   await expect(page.getByText("No score has been recorded for this lead.")).toBeVisible();
   await expect(page.getByText("No observations have been recorded.")).toBeVisible();
+  const leadPath = `/api/leads/${lead.id}`;
+  const invalid = await page.request.patch(leadPath, {
+    data: { stage: "won", expectedUpdatedAt: lead.updatedAt },
+  });
+  expect(invalid.status()).toBe(409);
+  expect((await invalid.json()).error.code).toBe("INVALID_TRANSITION");
+
+  await page.getByLabel("Next stage").selectOption("qualified");
+  await page.getByRole("button", { name: "Update stage" }).click();
+  await expect(
+    page.getByLabel("Next stage").getByRole("option", { name: "contacted" }),
+  ).toBeAttached();
+
+  const stale = await page.request.patch(leadPath, {
+    data: { notes: "Stale edit", expectedUpdatedAt: lead.updatedAt },
+  });
+  expect(stale.status()).toBe(409);
+  expect((await stale.json()).error.code).toBe("STALE_VERSION");
+  const current = (await (await page.request.get(leadPath)).json()).data.lead;
+  const unconfirmed = await page.request.patch(leadPath, {
+    data: { stage: "contacted", expectedUpdatedAt: current.updatedAt },
+  });
+  expect(unconfirmed.status()).toBe(409);
+  expect((await unconfirmed.json()).error.code).toBe("INVALID_TRANSITION");
+
+  const editor = page.getByRole("region", { name: "Manage lead" });
+  const assignment = editor.getByLabel("Assigned to");
+  await assignment.selectOption({ index: 1 });
+  const assigneeId = await assignment.inputValue();
+  await page.getByLabel("Notes").fill("Follow the synthetic lead through qualification.");
+  await page.getByRole("button", { name: "Save details" }).click();
+  await expect
+    .poll(async () => (await (await page.request.get(leadPath)).json()).data.lead.assignedTo)
+    .toBe(assigneeId);
+  await page.reload();
+  await expect(page.getByLabel("Notes")).toHaveValue(
+    "Follow the synthetic lead through qualification.",
+  );
+  await page.getByLabel("Next stage").selectOption("contacted");
+  await page
+    .getByRole("checkbox", { name: "I confirm that I already contacted this lead." })
+    .check();
+  await page.getByRole("button", { name: "Update stage" }).click();
+  await expect(
+    page.getByLabel("Next stage").getByRole("option", { name: "replied" }),
+  ).toBeAttached();
+
+  await page.getByLabel("Next stage").selectOption("archived");
+  await page.getByRole("button", { name: "Update stage" }).click();
+  await expect(page.getByText("This lead is in a terminal stage.")).toBeVisible();
+  const terminalLead = (await (await page.request.get(leadPath)).json()).data.lead;
+  const terminalTransition = await page.request.patch(leadPath, {
+    data: { stage: "qualified", expectedUpdatedAt: terminalLead.updatedAt },
+  });
+  expect(terminalTransition.status()).toBe(409);
+  expect((await terminalTransition.json()).error.code).toBe("INVALID_TRANSITION");
+
   await page.getByRole("link", { name: "View business profile" }).click();
   await expect(page.getByRole("heading", { name: lead.businessName })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Associated leads" })).toBeVisible();
