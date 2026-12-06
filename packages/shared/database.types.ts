@@ -436,8 +436,45 @@ export type Database = {
           },
         ];
       };
+      lead_score_versions: {
+        Row: {
+          analysis_id: string;
+          factors: NonNullable<Json>;
+          lead_id: string;
+          score: number;
+          scored_at: string;
+          scorer_version: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          analysis_id: string;
+          factors: NonNullable<Json>;
+          lead_id: string;
+          score: number;
+          scored_at: string;
+          scorer_version: string;
+        };
+        Update: {
+          analysis_id?: string;
+          factors?: NonNullable<Json>;
+          lead_id?: string;
+          score?: number;
+          scored_at?: string;
+          scorer_version?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "lead_score_versions_analysis_id_lead_id_fkey";
+            columns: ["analysis_id", "lead_id"];
+            isOneToOne: false;
+            referencedRelation: "website_analyses";
+            referencedColumns: ["id", "lead_id"];
+          },
+        ];
+      };
       lead_signals: {
         Row: {
+          analysis_id: string | null;
           created_at: string;
           description: string;
           detected_at: string;
@@ -449,6 +486,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          analysis_id?: string | null;
           created_at?: string;
           description: string;
           detected_at: string;
@@ -459,6 +497,7 @@ export type Database = {
           source: string;
         };
         Update: {
+          analysis_id?: string | null;
           created_at?: string;
           description?: string;
           detected_at?: string;
@@ -469,6 +508,13 @@ export type Database = {
           source?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "lead_signals_analysis_lead_fkey";
+            columns: ["analysis_id", "lead_id"];
+            isOneToOne: false;
+            referencedRelation: "website_analyses";
+            referencedColumns: ["id", "lead_id"];
+          },
           {
             foreignKeyName: "lead_signals_lead_id_fkey";
             columns: ["lead_id"];
@@ -625,6 +671,87 @@ export type Database = {
         };
         Relationships: [];
       };
+      website_analyses: {
+        Row: {
+          actor_id: string | null;
+          business_id: string;
+          created_at: string;
+          expected_updated_at: string;
+          id: string;
+          idempotency_key: string;
+          job_id: string;
+          lead_id: string;
+          observation_reason: string | null;
+          observation_status: string | null;
+          observed_at: string | null;
+          opportunity_summary: string | null;
+          recommendations: NonNullable<Json>;
+          website_url: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          actor_id?: string | null;
+          business_id: string;
+          created_at?: string;
+          expected_updated_at: string;
+          id?: string;
+          idempotency_key: string;
+          job_id: string;
+          lead_id: string;
+          observation_reason?: string | null;
+          observation_status?: string | null;
+          observed_at?: string | null;
+          opportunity_summary?: string | null;
+          recommendations?: NonNullable<Json>;
+          website_url?: string | null;
+        };
+        Update: {
+          actor_id?: string | null;
+          business_id?: string;
+          created_at?: string;
+          expected_updated_at?: string;
+          id?: string;
+          idempotency_key?: string;
+          job_id?: string;
+          lead_id?: string;
+          observation_reason?: string | null;
+          observation_status?: string | null;
+          observed_at?: string | null;
+          opportunity_summary?: string | null;
+          recommendations?: NonNullable<Json>;
+          website_url?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "website_analyses_actor_id_fkey";
+            columns: ["actor_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "website_analyses_business_id_fkey";
+            columns: ["business_id"];
+            isOneToOne: false;
+            referencedRelation: "businesses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "website_analyses_job_id_fkey";
+            columns: ["job_id"];
+            isOneToOne: true;
+            referencedRelation: "phase2_jobs";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "website_analyses_lead_id_fkey";
+            columns: ["lead_id"];
+            isOneToOne: false;
+            referencedRelation: "leads";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -649,6 +776,38 @@ export type Database = {
           p_request_id: string;
         };
         Returns: string;
+      };
+      intelligence_history: {
+        Args: { p_before?: string; p_before_id?: string; p_lead_id: string; p_limit: number };
+        Returns: {
+          created_at: string;
+          evidence_ids: string[];
+          factors: Json;
+          id: string;
+          observation_reason: string;
+          observation_status: string;
+          observed_at: string;
+          opportunity_summary: string;
+          recommendations: Json;
+          score: number;
+          scored_at: string;
+          scorer_version: string;
+          status: string;
+        }[];
+      };
+      intelligence_submit: {
+        Args: {
+          p_expected_updated_at: string;
+          p_idempotency_key: string;
+          p_lead_id: string;
+          p_request_id: string;
+        };
+        Returns: {
+          id: string;
+          kind: string;
+          resource_id: string;
+          status: string;
+        }[];
       };
       phase2_admit_lead: {
         Args: { p_business_id: string; p_campaign_id?: string };
@@ -741,7 +900,8 @@ export type Database = {
         | "slow_website"
         | "recent_reviews"
         | "newly_registered_business"
-        | "review_pain_point";
+        | "review_pain_point"
+        | "website_reachable";
       website_status: "unknown" | "missing" | "working" | "broken";
     };
     CompositeTypes: {
@@ -875,6 +1035,7 @@ export const Constants = {
         "recent_reviews",
         "newly_registered_business",
         "review_pain_point",
+        "website_reachable",
       ],
       website_status: ["unknown", "missing", "working", "broken"],
     },
