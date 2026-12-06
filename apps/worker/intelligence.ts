@@ -4,6 +4,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { analyzeWebsite } from "../web/src/features/lead-intelligence/server/analyze-website";
 import type { WebsiteObservation } from "../web/src/features/lead-intelligence/server/website-observation";
 import { configuredIntelligenceResolvers } from "../web/src/features/lead-intelligence/server/website-transport";
+import { expectedWorkerRole } from "./worker-identity";
 
 type Claim = {
   job_id: string;
@@ -16,7 +17,7 @@ type Claim = {
 
 const roleCheck = `do $$
 begin
-  if current_user <> session_user
+  if current_user <> session_user or current_user::text <> :'workerrole'
     or not pg_has_role(current_user, 'leadforge_intelligence_worker', 'USAGE')
     or exists (select 1 from pg_roles where rolname = current_user
       and (not rolcanlogin or rolsuper or rolbypassrls or rolcreaterole or rolcreatedb or rolreplication))
@@ -32,7 +33,7 @@ begin
 end
 $$;`;
 
-async function query(sql: string, args: Record<string, string> = {}) {
+async function query(workerRole: string, sql: string, args: Record<string, string> = {}) {
   return new Promise<string>((resolve, reject) => {
     const env = { ...process.env };
     delete env.PGHOSTADDR;
@@ -91,14 +92,14 @@ async function query(sql: string, args: Record<string, string> = {}) {
         );
     });
     // Base64 keeps untrusted values out of argv and SQL string syntax.
-    const statement = sql.replace(/:'([a-z]+)'/g, (_, key: string) => {
-      const arg = args[key];
+    const statement = `${roleCheck}\n${sql}`.replace(/:'([a-z]+)'/g, (_, key: string) => {
+      const arg = key === "workerrole" ? workerRole : args[key];
       if (arg === undefined) throw new Error("Missing Intelligence database parameter");
       const encoded = Buffer.from(arg, "utf8").toString("base64");
       return `convert_from(decode('${encoded}','base64'),'UTF8')`;
     });
     command.stdin.end(
-      `set statement_timeout = '12s'; set lock_timeout = '4s';\n${roleCheck}\n${statement}\n`,
+      `begin; set local search_path = pg_catalog; set local statement_timeout = '12s'; set local lock_timeout = '4s';\n${statement}\ncommit;\n`,
     );
   });
 }
@@ -110,8 +111,11 @@ async function fixtureObservation(url: string | null): Promise<WebsiteObservatio
   return { status: "unavailable", reason: url ? "unsafe_destination" : "missing_url" };
 }
 
-async function runOnce(fixture: boolean) {
-  const line = await query("select row_to_json(c) from leadforge_private.intelligence_claim() c;");
+async function runOnce(fixture: boolean, workerRole: string) {
+  const line = await query(
+    workerRole,
+    "select row_to_json(c) from leadforge_private.intelligence_claim() c;",
+  );
   if (!line) return false;
   const claim: Claim = JSON.parse(line);
   const evidenceId = randomUUID();
@@ -132,6 +136,7 @@ async function runOnce(fixture: boolean) {
     ["transport_failure", "timeout", "busy"].includes(website.reason);
   if (transient || !opportunity?.ok) {
     await query(
+      workerRole,
       "select leadforge_private.intelligence_complete(:'job'::uuid, :'lease'::uuid, :'outcome');",
       {
         job: claim.job_id,
@@ -145,6 +150,7 @@ async function runOnce(fixture: boolean) {
     return true;
   }
   await query(
+    workerRole,
     `select leadforge_private.intelligence_complete(
     :'job'::uuid, :'lease'::uuid, 'succeeded', :'observation', nullif(:'reason',''), nullif(:'url',''),
     nullif(:'status','')::integer, nullif(:'evidence','')::uuid, :'summary', :'references'::uuid[]
@@ -168,9 +174,10 @@ async function main() {
   const mode = process.env.LEADFORGE_INTELLIGENCE_MODE;
   const fixture = mode === "fixture";
   const container = process.env.LEADFORGE_FIXTURE_PSQL_CONTAINER;
+  const workerRole = expectedWorkerRole(process.env.PGUSER, process.env.PGHOST, process.env.PGPORT);
   if (
     !/^(?:[a-zA-Z0-9.-]+|::1)$/.test(process.env.PGHOST ?? "") ||
-    !/^[a-zA-Z0-9_]+$/.test(process.env.PGUSER ?? "") ||
+    !workerRole ||
     !/^\w+$/.test(process.env.PGDATABASE ?? "") ||
     !/^\d{1,5}$/.test(process.env.PGPORT ?? "") ||
     (container && (!fixture || !/^supabase_db_[\w-]+$/.test(container))) ||
@@ -187,7 +194,7 @@ async function main() {
   if (process.argv.includes("--watch")) {
     for (;;) {
       try {
-        if (await runOnce(fixture)) continue;
+        if (await runOnce(fixture, workerRole)) continue;
       } catch (error) {
         const message =
           error instanceof Error &&
@@ -199,7 +206,7 @@ async function main() {
       await delay(3000);
     }
   }
-  await runOnce(fixture);
+  await runOnce(fixture, workerRole);
 }
 
 void main().catch((error: Error) => {

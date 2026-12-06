@@ -117,6 +117,23 @@ select ok((select factors @> '[{"key":"broken_website"},{"key":"review_pain_poin
   from lead_score_versions order by scored_at desc limit 1),'website factors are mutually exclusive');
 select throws_ok($$select evidence from lead_signals where signal_type = 'broken_website'$$,
   '42501', null, 'the raw HTTP evidence remains inaccessible after publishing');
+insert into evidence_state (name,id)
+  select 'reachable-job', j.id from leads l cross join lateral intelligence_submit(
+    l.id,l.updated_at,'reachable-job','54000000-0000-4000-8000-000000000031') j
+  where l.id = '54000000-0000-4000-8000-000000000020';
+set local role leadforge_intelligence_worker;
+insert into evidence_state select 'reachable-lease', job_id, lease_id from leadforge_private.intelligence_claim();
+select is((select leadforge_private.intelligence_complete(id,lease,'succeeded','reachable',null,
+  'https://fixture.example/',200,'54000000-0000-4000-8000-000000000041','The fixture website is reachable',
+  array[]::uuid[]) from evidence_state where name = 'reachable-lease'),
+  'succeeded','a reachable observation supersedes the prior broken observation for the same website');
+set local role authenticated;
+select is((select score from leads where id = '54000000-0000-4000-8000-000000000020'),25,
+  'reachable website preserves the approved review and removes the 55-point contribution');
+select is((select array_agg(score order by scored_at, analysis_id) from lead_score_versions),
+  array[65,90,80,25], 'the earlier immutable score revisions remain in history');
+select is((select factors->0->>'key' from lead_score_versions order by scored_at desc limit 1),
+  'review_pain_point', 'the current revision cites the unrelated approved factor');
 set local request.jwt.claims = '{"sub":"54000000-0000-4000-8000-000000000002","role":"authenticated"}';
 reset role;
 update profiles set is_active = false where id = '54000000-0000-4000-8000-000000000002';

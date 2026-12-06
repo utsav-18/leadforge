@@ -165,6 +165,7 @@ declare
   v_analysis uuid;
   v_job uuid;
   v_source public.lead_signals;
+  v_business_id uuid;
   v_website text;
   v_missing uuid;
   v_review uuid;
@@ -192,14 +193,21 @@ begin
   if v_submission.decision is not null then
     raise exception using errcode = '23505', message = 'Evidence decision is already final';
   end if;
+  if p_approve then
+    select business_id into strict v_business_id from public.leads where id = v_submission.lead_id;
+    -- Discovery takes the business lock before the lead lock.
+    select nullif(btrim(website_url), '') into strict v_website from public.businesses
+      where id = v_business_id for share;
+  end if;
   select * into strict v_lead from public.leads where id = v_submission.lead_id for update;
   v_now := clock_timestamp();
   if p_approve then
     if v_lead.stage in ('won','lost','archived') then
       raise exception using errcode = 'P0001', message = 'Closed lead cannot accept a score revision';
     end if;
-    select nullif(btrim(website_url), '') into v_website from public.businesses
-      where id = v_lead.business_id for share;
+    if v_lead.business_id <> v_business_id then
+      raise exception using errcode = '40001', message = 'Stale lead business';
+    end if;
     select s.* into v_source from public.lead_signals s
       join public.website_analyses a on a.id = s.analysis_id
       where s.lead_id = v_lead.id and s.source = 'website_observation'
@@ -280,9 +288,37 @@ create function leadforge_private.intelligence_complete(
 ) returns text language plpgsql security definer set search_path = '' as $$
 declare
   v_status text;
+  v_job public.phase2_jobs;
   v_analysis public.website_analyses;
+  v_website text;
+  v_now timestamptz;
   v_review uuid;
 begin
+  if p_outcome is null or p_outcome not in ('succeeded', 'retry', 'failed') then
+    raise exception using errcode = '22023', message = 'Invalid analysis outcome';
+  end if;
+  select j.* into v_job from public.phase2_jobs j join public.website_analyses a on a.job_id = j.id
+    where j.id = p_job_id and j.lease_id = p_lease_id and j.kind = 'intelligence.analyze'
+      and j.status = 'running' for update of j;
+  if not found or v_job.lease_expires_at <= clock_timestamp() then
+    raise exception using errcode = '40001', message = 'Stale analysis lease';
+  end if;
+  select * into strict v_analysis from public.website_analyses where job_id = v_job.id;
+  -- Serialize against website edits through publication and keep Discovery's lock order.
+  select website_url into strict v_website from public.businesses where id = v_analysis.business_id for share;
+  v_now := clock_timestamp();
+  if v_job.lease_expires_at <= v_now then
+    raise exception using errcode = '40001', message = 'Stale analysis lease';
+  end if;
+  if v_website is distinct from v_analysis.website_url then
+    update public.phase2_jobs set status = 'canceled', lease_id = null, lease_expires_at = null,
+      finished_at = v_now, safe_error = null where id = v_job.id;
+    perform leadforge_private.phase2_activity('job.finished', v_job.actor_id, v_job.id,
+      v_analysis.lead_id, v_job.request_id,
+      jsonb_build_object('kind', v_job.kind, 'status', 'canceled', 'attempt', v_job.attempt));
+    return 'canceled';
+  end if;
+
   v_status := leadforge_private.intelligence_complete_observation(p_job_id, p_lease_id, p_outcome,
     p_observation, p_reason, p_source_url, p_http_status, p_evidence_id, p_summary, p_summary_evidence);
   if v_status <> 'succeeded' or p_observation not in ('reachable', 'broken') then return v_status; end if;
@@ -299,6 +335,7 @@ begin
       select factors from public.lead_score_versions where lead_id = v_analysis.lead_id
         order by scored_at desc, analysis_id desc limit 1
     ) last_score where last_score.factors @> '[{"key":"no_website"}]'::jsonb
+      or last_score.factors @> '[{"key":"broken_website"}]'::jsonb
   ) then
     update public.leads set score = null where id = v_analysis.lead_id and score is not null;
   end if;
