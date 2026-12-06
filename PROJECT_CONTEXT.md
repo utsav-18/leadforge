@@ -133,9 +133,9 @@ Use operational outcomes, not speculative SaaS metrics:
 
 Phase 1 introduced private Supabase Auth, active profiles, a protected dashboard, shared PostgreSQL migrations, RLS and local database tests. The [Phase 1 handoff](docs/development/PHASE_1_HANDOFF.md) preserves the team's earlier hosted sign-in and rollout checks. The public welcome and health endpoints remain available.
 
-Phase 2B and corrected Lead Discovery are deployed. Corrective PR #4 merged at `25a77e4`. Hosted Supabase records all six migrations with zero pending, and all 11 application tables have RLS enabled. All three permanent Auth accounts are confirmed and have active profiles. The [post-deployment verification](docs/development/LEAD_DISCOVERY.md#hosted-deployment-verification) records the successful existing-account login and Discovery access, 139 passing isolated database assertions, and the closed maintenance window. Individual end-to-end confirmation after this deployment is pending for the other two developers.
+Phase 2B and corrected Lead Discovery are deployed. Corrective PR #4 merged at `25a77e4`. At the close of that rollout, all six migrations were applied and all 11 application tables had RLS enabled. The [Discovery verification](docs/development/LEAD_DISCOVERY.md#hosted-deployment-verification) records the existing-account login, Discovery access and 139 passing isolated database assertions. Individual end-to-end confirmation after that rollout remains pending for the other two developers.
 
-Intelligence, real AI providers, outreach delivery and demos remain future work.
+Module B merged in PR #6 at `357b60d`. Hosted Supabase records all seven migrations with zero pending, all 13 application tables have RLS enabled, and all three permanent Auth accounts remain confirmed with active profiles. The [Intelligence and CRM preview](docs/development/LEAD_INTELLIGENCE.md#hosted-deployment-verification) documents the hosted checks, raw evidence access and remaining worker and scoring work. Real AI providers, outreach delivery and demos remain future work.
 
 ## Deferred possibilities
 
