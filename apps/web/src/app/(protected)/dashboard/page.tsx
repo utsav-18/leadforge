@@ -15,13 +15,15 @@ const modules = [
     text: "Campaigns, keyword runs and reviewed CSV imports that admit deduplicated leads.",
     icon: Radar,
     href: "/discovery",
+    status: "Live",
   },
   {
     title: "Lead Intelligence",
     owner: "Muskan",
-    text: "Website analysis, evidence-backed signals and explainable lead scores.",
+    text: "Lead review, CRM updates, and evidence-backed scores from fixture analyses.",
     icon: Brain,
-    href: null,
+    href: "/leads",
+    status: "Preview",
   },
   {
     title: "AI Outreach",
@@ -29,6 +31,7 @@ const modules = [
     text: "Grounded drafts, human approval, suppression checks and follow-up reminders.",
     icon: Send,
     href: null,
+    status: "In development",
   },
 ] as const;
 
@@ -106,7 +109,7 @@ async function DashboardContent({ searchParams }: DashboardProps) {
           Modules
         </h2>
         <ul className="grid gap-4 md:grid-cols-3">
-          {modules.map(({ title, owner, text, icon: Icon, href }) => (
+          {modules.map(({ title, owner, text, icon: Icon, href, status }) => (
             <li key={title} className="bg-card flex flex-col rounded-xl border p-5 shadow-sm">
               <div className="flex items-center justify-between">
                 <span className="bg-brand-soft text-brand inline-flex size-10 items-center justify-center rounded-xl">
@@ -115,7 +118,7 @@ async function DashboardContent({ searchParams }: DashboardProps) {
                 <span
                   className={`rounded-full px-2 py-0.5 text-xs font-medium ${href ? "bg-emerald-100 text-emerald-900" : "bg-muted text-muted-foreground"}`}
                 >
-                  {href ? "Live" : "In development"}
+                  {status}
                 </span>
               </div>
               <h3 className="mt-4 font-semibold">{title}</h3>
