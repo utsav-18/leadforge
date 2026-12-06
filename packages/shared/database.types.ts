@@ -777,6 +777,14 @@ export type Database = {
         };
         Returns: string;
       };
+      intelligence_decide_evidence: {
+        Args: { p_approve: boolean; p_id: string; p_note: string };
+        Returns: string;
+      };
+      intelligence_evidence_inbox: {
+        Args: { p_before?: string; p_lead_id: string };
+        Returns: Json;
+      };
       intelligence_history: {
         Args: { p_before?: string; p_before_id?: string; p_lead_id: string; p_limit: number };
         Returns: {
@@ -808,6 +816,16 @@ export type Database = {
           resource_id: string;
           status: string;
         }[];
+      };
+      intelligence_submit_evidence: {
+        Args: {
+          p_factor: string;
+          p_lead_id: string;
+          p_source_kind: string;
+          p_source_reference: string;
+          p_verification_note: string;
+        };
+        Returns: string;
       };
       phase2_admit_lead: {
         Args: { p_business_id: string; p_campaign_id?: string };

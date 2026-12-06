@@ -96,6 +96,18 @@ test("an admitted business appears in the lead pipeline and details", async ({ p
   await expect(page.getByRole("heading", { name: "Opportunity score" })).toBeVisible();
   await expect(page.getByText("No score has been recorded for this lead.")).toBeVisible();
   await expect(page.getByText("No observations have been recorded.")).toBeVisible();
+  const evidence = page.getByRole("region", { name: "Manual evidence" });
+  await evidence
+    .getByRole("combobox", { name: /Evidence source/i })
+    .selectOption("business_statement");
+  const source = "https://directory.example/business/" + suffix;
+  await evidence.getByLabel("Evidence source permalink").fill(source);
+  await evidence
+    .getByLabel("Verification notes")
+    .fill("Synthetic business statement documents absence of a website.");
+  await evidence.getByRole("button", { name: "Submit evidence" }).click();
+  await expect(evidence.getByText("No website · Pending")).toBeVisible();
+  await expect(evidence.getByText(source)).toBeVisible();
   const leadPath = `/api/leads/${lead.id}`;
   const invalid = await page.request.patch(leadPath, {
     data: { stage: "won", expectedUpdatedAt: lead.updatedAt },
@@ -125,13 +137,15 @@ test("an admitted business appears in the lead pipeline and details", async ({ p
   const assignment = editor.getByLabel("Assigned to");
   await assignment.selectOption({ index: 1 });
   const assigneeId = await assignment.inputValue();
-  await page.getByLabel("Notes").fill("Follow the synthetic lead through qualification.");
+  await editor
+    .getByRole("textbox", { name: "Notes", exact: true })
+    .fill("Follow the synthetic lead through qualification.");
   await page.getByRole("button", { name: "Save details" }).click();
   await expect
     .poll(async () => (await (await page.request.get(leadPath)).json()).data.lead.assignedTo)
     .toBe(assigneeId);
   await page.reload();
-  await expect(page.getByLabel("Notes")).toHaveValue(
+  await expect(editor.getByRole("textbox", { name: "Notes", exact: true })).toHaveValue(
     "Follow the synthetic lead through qualification.",
   );
   await page.getByLabel("Next stage").selectOption("contacted");
@@ -142,6 +156,25 @@ test("an admitted business appears in the lead pipeline and details", async ({ p
   await expect(
     page.getByLabel("Next stage").getByRole("option", { name: "replied" }),
   ).toBeAttached();
+
+  if (process.env.LEADFORGE_E2E_EVIDENCE_APPROVER === "1") {
+    await evidence
+      .getByLabel("Maintainer decision notes")
+      .fill("Verified the synthetic statement and fixture source usage.");
+    await evidence.getByRole("button", { name: "Approve and publish score" }).click();
+    await expect(evidence.getByText("No website · approved")).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "Opportunity score" }).getByText("65 / 100"),
+    ).toBeVisible();
+    const history = await page.request.get(`/api/leads/${lead.id}/analyses`);
+    expect(history.status()).toBe(200);
+    const { data: result } = await history.json();
+    expect(result.items[0]).toMatchObject({
+      score: { score: 65, factors: [{ key: "no_website", points: 65 }] },
+      evidence: [{ source: "maintainer_verified" }],
+    });
+    expect(JSON.stringify(result)).not.toContain(source);
+  }
 
   await page.getByLabel("Next stage").selectOption("archived");
   await page.getByRole("button", { name: "Update stage" }).click();
