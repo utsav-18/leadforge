@@ -34,7 +34,7 @@ export async function analyzeObservations(
     const observedAt = observedAtById.get(id);
     return observedAt ? [{ id, observedAt }] : [];
   });
-  const opportunity = await generateStructured(
+  const generated = await generateStructured(
     provider,
     {
       operation: "intelligence.opportunity",
@@ -45,6 +45,13 @@ export async function analyzeObservations(
     },
     signal ? { signal } : {},
   );
+  // A partial or duplicate citation would disagree with the publication transaction.
+  const opportunity =
+    generated.ok &&
+    (generated.value.evidenceIds.length !== supportingIds.length ||
+      new Set(generated.value.evidenceIds).size !== supportingIds.length)
+      ? ({ ok: false, code: "INVALID_OUTPUT" } as const)
+      : generated;
 
   const recommendations = factors.flatMap(({ key, evidenceIds }) => {
     const service = services.get(key);

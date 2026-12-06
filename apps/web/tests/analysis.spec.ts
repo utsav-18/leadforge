@@ -70,8 +70,25 @@ test("Discovery admission flows through Intelligence publication, CRM and re-ana
     status: "succeeded",
     observationStatus: "broken",
     recommendations: [{ evidenceIds: published.evidenceIds }],
+    evidence: [
+      {
+        id: published.evidenceIds[0],
+        analysisId: history.items[0].id,
+        observation: "The public page returned HTTP 404.",
+        source: "website_observation",
+      },
+    ],
   });
-  await expect(page.getByText("The public page returned HTTP 404.")).toBeVisible();
+  expect(history.items[0].evidence[0]).not.toHaveProperty("sourceUrl");
+  await expect(
+    page
+      .getByRole("region", { name: "Evidence history", exact: true })
+      .getByText("The public page returned HTTP 404."),
+  ).toBeVisible();
+  const analysisHistory = page.getByRole("region", { name: "Analysis history" });
+  const evidenceLink = analysisHistory.getByRole("link", { name: /^Evidence / }).first();
+  await evidenceLink.click();
+  await expect(page.locator(":target")).toContainText("The public page returned HTTP 404.");
 
   const stale = await page.request.patch(leadApi, {
     data: {

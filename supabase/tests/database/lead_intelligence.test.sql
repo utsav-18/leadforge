@@ -125,5 +125,54 @@ select is((select leadforge_private.intelligence_complete(id,lease,'failed') fro
 reset role;
 select is((select count(*) from lead_score_versions),1::bigint,'prior score history survives stale re-analysis');
 select is((select count(*) from lead_signals),1::bigint,'stale re-analysis did not publish evidence');
+
+set local role authenticated;
+insert into intelligence_test_state (name,id) select 'retry-job',j.id
+  from leads l cross join lateral intelligence_submit(l.id,l.updated_at,'retry-test','53000000-0000-4000-8000-000000000031') j
+  where l.id = '53000000-0000-4000-8000-000000000020';
+set local role leadforge_intelligence_worker;
+insert into intelligence_test_state select 'retry-1',job_id,lease_id from leadforge_private.intelligence_claim();
+select is((select leadforge_private.intelligence_complete(id,lease,'retry')
+  from intelligence_test_state where name = 'retry-1'), 'queued', 'the first transient failure requeues the job');
+select is((select count(*) from leadforge_private.intelligence_claim()),0::bigint,'retry cannot be claimed before backoff');
+reset role;
+select is((select safe_error from phase2_jobs where id = (select id from intelligence_test_state where name = 'retry-job')),
+  'TRANSIENT','retry records the approved safe error');
+update phase2_jobs set available_at = clock_timestamp() - interval '1 second'
+  where id = (select id from intelligence_test_state where name = 'retry-job');
+set local role leadforge_intelligence_worker;
+insert into intelligence_test_state select 'retry-2',job_id,lease_id from leadforge_private.intelligence_claim();
+select isnt((select lease from intelligence_test_state where name = 'retry-1'),
+  (select lease from intelligence_test_state where name = 'retry-2'), 'a retry gets a different lease');
+select is((select leadforge_private.intelligence_complete(id,lease,'retry')
+  from intelligence_test_state where name = 'retry-2'), 'queued', 'the second transient failure requeues the job');
+reset role;
+update phase2_jobs set available_at = clock_timestamp() - interval '1 second'
+  where id = (select id from intelligence_test_state where name = 'retry-job');
+set local role leadforge_intelligence_worker;
+insert into intelligence_test_state select 'retry-3',job_id,lease_id from leadforge_private.intelligence_claim();
+select is((select leadforge_private.intelligence_complete(id,lease,'retry')
+  from intelligence_test_state where name = 'retry-3'), 'failed', 'the third failure finishes the exhausted job');
+select is((select count(*) from leadforge_private.intelligence_claim()),0::bigint,'exhausted jobs cannot be reclaimed');
+reset role;
+select is((select count(*) from lead_score_versions),1::bigint,'exhausted retries leave score history intact');
+
+set local role authenticated;
+insert into intelligence_test_state (name,id) select 'unavailable-job', j.id
+  from leads l cross join lateral intelligence_submit(l.id,l.updated_at,'unavailable-test','53000000-0000-4000-8000-000000000031') j
+  where l.id = '53000000-0000-4000-8000-000000000020';
+set local role leadforge_intelligence_worker;
+insert into intelligence_test_state select 'unavailable-lease',job_id,lease_id from leadforge_private.intelligence_claim();
+select is((select leadforge_private.intelligence_complete(id,lease,'succeeded','unavailable',
+  'unsupported_response',null,null,null,'Information is insufficient',array[]::uuid[])
+  from intelligence_test_state where name = 'unavailable-lease'),
+  'succeeded','an unavailable observation can be recorded without evidence');
+reset role;
+select is((select observation_reason from website_analyses where job_id =
+  (select id from intelligence_test_state where name = 'unavailable-job')),
+  'unsupported_response','history preserves the safe observation reason');
+select is((select score from leads where id = '53000000-0000-4000-8000-000000000020'),
+  55,'an unavailable observation preserves the previous score');
+select is((select count(*) from lead_signals),1::bigint,'unavailability produces no new evidence');
 select * from finish();
 rollback;

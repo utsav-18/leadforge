@@ -22,10 +22,10 @@ export function AnalysisControls({
   const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!active) return;
+    if (!active && !queued) return;
     const timer = window.setInterval(() => router.refresh(), 3000);
     return () => window.clearInterval(timer);
-  }, [active, router]);
+  }, [active, queued, router]);
 
   async function submit() {
     if (submitting || active || queued) return;

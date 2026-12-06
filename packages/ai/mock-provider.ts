@@ -13,8 +13,8 @@ function mockOutput(request: AiRequest): unknown {
     case "intelligence.opportunity":
       return {
         summary: request.input.evidence.length
-          ? "Review the linked synthetic observations before proposing changes."
-          : "No observations are available.",
+          ? "Review the cited observations before proposing changes."
+          : "Available information does not support a service recommendation.",
         evidenceIds: request.input.evidence.map((evidence) => evidence.id),
       };
     case "outreach.draft":

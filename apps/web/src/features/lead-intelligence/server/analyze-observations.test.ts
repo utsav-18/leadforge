@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { fixtureEvidence, fixtureIds, fixtureTime } from "@/test/phase2-fixtures";
 import { createMockAiProvider } from "../../../../../../packages/ai/mock-provider";
 import { analyzeObservations } from "./analyze-observations";
@@ -63,5 +63,35 @@ describe("analyzeObservations", () => {
         opportunity: { ok: false, code: "INVALID_OUTPUT" },
       });
     }
+  });
+
+  it.each([{ evidenceIds: [] }, { evidenceIds: [fixtureIds.evidence, fixtureIds.evidence] }])(
+    "rejects incomplete or duplicate citations (%j)",
+    async ({ evidenceIds }) => {
+      const result = await analyzeObservations(input, fixtureIds.request, {
+        provider: {
+          async generate() {
+            return {
+              output: { summary: "Fixture review", evidenceIds },
+              model: "mock-test",
+              usage: { inputTokens: 0, outputTokens: 0 },
+            };
+          },
+        },
+      });
+      expect(result).toMatchObject({ opportunity: { ok: false, code: "INVALID_OUTPUT" } });
+    },
+  );
+
+  it("passes only evidence IDs and timestamps to the provider and contains provider failures", async () => {
+    const generate = vi.fn(createMockAiProvider("unavailable").generate);
+    const result = await analyzeObservations(input, fixtureIds.request, { provider: { generate } });
+    expect(generate.mock.calls[0]?.[0].input).toEqual({
+      evidence: [{ id: fixtureIds.evidence, observedAt: fixtureTime }],
+    });
+    expect(result).toMatchObject({
+      revision: { score: 55 },
+      opportunity: { ok: false, code: "PROVIDER_ERROR" },
+    });
   });
 });

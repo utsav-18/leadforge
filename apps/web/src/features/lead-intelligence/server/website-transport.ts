@@ -42,12 +42,14 @@ const transport: ObservationTransport = {
             location,
             "content-type": contentType,
             "content-encoding": contentEncoding,
+            "content-length": contentLength,
           } = response.headers;
           resolve({
             status: response.statusCode ?? 0,
             ...(location && { location }),
             ...(contentType && { contentType }),
             ...(contentEncoding && { contentEncoding }),
+            ...(contentLength !== undefined && { contentLength }),
             body: response,
             close: () => response.destroy(),
           });

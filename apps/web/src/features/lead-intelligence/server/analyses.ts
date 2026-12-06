@@ -13,6 +13,14 @@ const recommendations = z
     }),
   )
   .max(10);
+const evidenceSummary = z.object({
+  id,
+  analysisId: id,
+  type: z.string().min(1).max(80),
+  observation: z.string().trim().min(1).max(1000),
+  observedAt: timestamp,
+  source: z.literal("website_observation"),
+});
 
 function decodeCursor(value: string, leadId: string) {
   if (value.length > 512 || !/^[A-Za-z0-9_-]+$/.test(value)) return null;
@@ -74,8 +82,34 @@ export async function readAnalyses(
   });
   if (error) return { ok: false, code: databaseErrorCode(error.code) } as const;
   const page = data.slice(0, limit);
+  const evidenceIds = [...new Set(page.flatMap((row) => row.evidence_ids))];
+  const evidenceById = new Map<string, z.infer<typeof evidenceSummary>>();
+  if (evidenceIds.length > 0) {
+    const result = await client
+      .from("lead_signals")
+      .select("id,analysis_id,signal_type,description,detected_at,source")
+      .eq("lead_id", leadId)
+      .in("id", evidenceIds);
+    if (result.error) return { ok: false, code: databaseErrorCode(result.error.code) } as const;
+    for (const signal of result.data) {
+      const evidence = evidenceSummary.safeParse({
+        id: signal.id,
+        analysisId: signal.analysis_id,
+        type: signal.signal_type,
+        observation: signal.description,
+        observedAt: signal.detected_at,
+        source: signal.source,
+      });
+      if (evidence.success) evidenceById.set(evidence.data.id, evidence.data);
+    }
+  }
   const last = page.at(-1);
   const items = page.map((row) => {
+    const evidence = row.evidence_ids.flatMap((id) => {
+      const observation = evidenceById.get(id);
+      return observation?.analysisId === row.id ? [observation] : [];
+    });
+    const included = new Set(evidence.map(({ id }) => id));
     const revision = scoreRevision.safeParse({
       leadId,
       score: row.score,
@@ -91,9 +125,16 @@ export async function readAnalyses(
       observedAt: row.observed_at,
       createdAt: row.created_at,
       opportunitySummary: row.opportunity_summary,
-      evidenceIds: row.evidence_ids,
-      recommendations: recommendations.safeParse(row.recommendations).data ?? [],
-      score: revision.success ? revision.data : null,
+      evidenceIds: evidence.map(({ id }) => id),
+      evidence,
+      recommendations: (recommendations.safeParse(row.recommendations).data ?? []).filter((item) =>
+        item.evidenceIds.every((id) => included.has(id)),
+      ),
+      score:
+        revision.success &&
+        revision.data.factors.every((factor) => factor.evidenceIds.every((id) => included.has(id)))
+          ? revision.data
+          : null,
     };
   });
   const nextCursor =

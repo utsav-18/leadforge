@@ -45,6 +45,7 @@ type PageResponse = {
   location?: string;
   contentType?: string;
   contentEncoding?: string;
+  contentLength?: string;
   body: AsyncIterable<Uint8Array>;
   close(): void;
 };
@@ -56,6 +57,7 @@ export type ObservationTransport = {
 
 function parsePublicUrl(input: string, base?: URL): URL | null {
   if (input.length > 2048 || /[\s\\]/u.test(input)) return null;
+  if (!base && !/^https?:\/\//i.test(input)) return null;
   const url = URL.parse(input, base);
   if (
     !url ||
@@ -127,6 +129,14 @@ export function createWebsiteObserver(transport: ObservationTransport) {
           ) {
             return unavailable("unsupported_response");
           }
+          const length = response.contentLength;
+          if (length !== undefined && !/^\d+$/.test(length)) {
+            return unavailable("unsupported_response");
+          }
+          const expectedBytes = length === undefined ? undefined : Number(length);
+          if (expectedBytes !== undefined && expectedBytes > maxBytes) {
+            return unavailable("response_too_large");
+          }
           let bytes = 0;
           for await (const chunk of response.body) {
             signal.throwIfAborted();
@@ -134,6 +144,9 @@ export function createWebsiteObserver(transport: ObservationTransport) {
             if (bytes > maxBytes) return unavailable("response_too_large");
           }
           signal.throwIfAborted();
+          if (bytes === 0 || (expectedBytes !== undefined && bytes !== expectedBytes)) {
+            return unavailable("unsupported_response");
+          }
           return { status: "reachable", sourceUrl, httpStatus };
         } finally {
           response.close();

@@ -16,21 +16,24 @@ function page(status: number, options: { location?: string; size?: number } = {}
 }
 
 describe("public website observation", () => {
-  it.each(["ftp://www.example.com", "http://127.0.0.1", "http://[::1]", "http://host.local"])(
-    "denies unsupported destinations before DNS or socket access (%s)",
-    async (url) => {
-      const resolve = vi.fn();
-      const get = vi.fn();
-      expect(await createWebsiteObserver({ resolve, get })(url)).toEqual({
-        status: "unavailable",
-        reason: "unsafe_destination",
-      });
-      expect(resolve).not.toHaveBeenCalled();
-      expect(get).not.toHaveBeenCalled();
-    },
-  );
+  it.each([
+    "ftp://www.example.com",
+    "http:example.com",
+    "http://127.0.0.1",
+    "http://[::1]",
+    "http://host.local",
+  ])("denies unsupported destinations before DNS or socket access (%s)", async (url) => {
+    const resolve = vi.fn();
+    const get = vi.fn();
+    expect(await createWebsiteObserver({ resolve, get })(url)).toEqual({
+      status: "unavailable",
+      reason: "unsafe_destination",
+    });
+    expect(resolve).not.toHaveBeenCalled();
+    expect(get).not.toHaveBeenCalled();
+  });
 
-  it.each(["10.0.0.1", "127.0.0.1", "169.254.1.1", "192.0.2.1"])(
+  it.each(["10.0.0.1", "127.0.0.1", "169.254.1.1", "192.0.2.1", "::1", "fe80::1"])(
     "denies a DNS answer containing a non-public address (%s)",
     async (privateAddress) => {
       const get = vi.fn();
@@ -100,6 +103,31 @@ describe("public website observation", () => {
       status: "unavailable",
       reason: "transport_failure",
     });
+  });
+
+  it.each([
+    [{ contentLength: "262145" }, "response_too_large"],
+    [{ contentLength: "invalid" }, "unsupported_response"],
+    [{ contentLength: "100" }, "unsupported_response"],
+    [
+      {
+        contentLength: "0",
+        body: (async function* () {
+          yield new Uint8Array(0);
+        })(),
+      },
+      "unsupported_response",
+    ],
+    [{ contentType: "application/json" }, "unsupported_response"],
+    [{ contentEncoding: "gzip" }, "unsupported_response"],
+  ])("returns a safe result for an unusable HTML response (%j)", async (override, reason) => {
+    const response = { ...page(200), ...override };
+    const observe = createWebsiteObserver({
+      resolve: async () => [publicAddress],
+      get: async () => response,
+    });
+    expect(await observe("https://www.example.com/")).toEqual({ status: "unavailable", reason });
+    expect(response.close).toHaveBeenCalledOnce();
   });
 
   it("caps concurrent work and releases slots after a timed-out observation", async () => {

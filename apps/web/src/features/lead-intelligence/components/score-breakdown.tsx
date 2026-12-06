@@ -6,11 +6,13 @@ export function ScoreBreakdown({
   revision,
   headingId = "score-breakdown",
   heading = "Opportunity score",
+  evidencePrefix = "evidence",
 }: {
   score: number | null;
   revision?: ScoreRevision | undefined;
   headingId?: string;
   heading?: string;
+  evidencePrefix?: string;
 }) {
   return (
     <section className={panel} aria-labelledby={headingId}>
@@ -39,7 +41,7 @@ export function ScoreBreakdown({
                 >
                   {factor.evidenceIds.map((id) => (
                     <li key={id}>
-                      <a className="underline" href={`#evidence-${id}`}>
+                      <a className="underline" href={`#${evidencePrefix}-${id}`}>
                         Evidence {id}
                       </a>
                     </li>

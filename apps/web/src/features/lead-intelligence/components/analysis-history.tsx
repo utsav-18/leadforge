@@ -70,13 +70,26 @@ export function AnalysisHistory({
                       revision={item.score}
                       headingId={`score-${item.id}`}
                       heading="Recorded score"
+                      evidencePrefix={`analysis-evidence-${item.id}`}
                     />
                   )}
-                  {item.evidenceIds.map((id) => (
-                    <a key={id} href={`#evidence-${id}`} className={`${inlineLink} break-all`}>
-                      Evidence {id}
-                    </a>
-                  ))}
+                  {item.evidence.length > 0 && (
+                    <ul aria-label="Observations for this analysis" className="grid gap-2">
+                      {item.evidence.map((evidence) => (
+                        <li
+                          key={evidence.id}
+                          id={`analysis-evidence-${item.id}-${evidence.id}`}
+                          className="scroll-mt-20 break-words"
+                        >
+                          <p className="font-medium capitalize">{label(evidence.type)}</p>
+                          <p>{evidence.observation}</p>
+                          <p className="text-muted-foreground text-xs">
+                            {label(evidence.source)} · {dateLabel(evidence.observedAt)}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </li>
               ))}
             </ul>
