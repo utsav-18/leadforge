@@ -174,5 +174,55 @@ select is((select observation_reason from website_analyses where job_id =
 select is((select score from leads where id = '53000000-0000-4000-8000-000000000020'),
   55,'an unavailable observation preserves the previous score');
 select is((select count(*) from lead_signals),1::bigint,'unavailability produces no new evidence');
+
+set local role authenticated;
+insert into intelligence_test_state (name,id) select 'stale-website-job',j.id
+  from leads l cross join lateral intelligence_submit(l.id,l.updated_at,'stale-website','53000000-0000-4000-8000-000000000031') j
+  where l.id = '53000000-0000-4000-8000-000000000020';
+set local role leadforge_intelligence_worker;
+insert into intelligence_test_state select 'stale-website-lease',job_id,lease_id from leadforge_private.intelligence_claim();
+reset role;
+update businesses set website_url = 'https://replacement.example.invalid/'
+  where id = '53000000-0000-4000-8000-000000000010';
+set local role leadforge_intelligence_worker;
+select throws_ok($$select leadforge_private.intelligence_complete(id,gen_random_uuid(),'retry')
+  from intelligence_test_state where name = 'stale-website-lease'$$,
+  '40001', null, 'a website change does not authorize a foreign lease');
+select is((select leadforge_private.intelligence_complete(id,lease,'succeeded','broken',null,
+  'https://analysis-fixture.example.invalid/',410,'53000000-0000-4000-8000-000000000042','Outdated fixture',
+  array['53000000-0000-4000-8000-000000000042']::uuid[])
+  from intelligence_test_state where name = 'stale-website-lease'),
+  'canceled','a changed website cancels an active leased analysis without publication');
+reset role;
+select ok((select status = 'canceled' and lease_id is null and lease_expires_at is null and finished_at is not null
+  from phase2_jobs where id = (select id from intelligence_test_state where name = 'stale-website-job')),
+  'stale website cancellation is terminal and clears the lease');
+select is((select metadata->>'status' from events where event_type = 'job.finished' and resource_id =
+  (select id from intelligence_test_state where name = 'stale-website-job')),
+  'canceled','stale website cancellation records the terminal job event');
+select is((select count(*) from lead_signals),1::bigint,'a stale website cannot create evidence');
+select is((select count(*) from lead_score_versions),1::bigint,'a stale website cannot create a score revision');
+select is((select score from leads where id = '53000000-0000-4000-8000-000000000020'),
+  55,'a canceled result leaves the score projection intact');
+
+set local role authenticated;
+insert into intelligence_test_state (name,id) select 'reachable-job',j.id
+  from leads l cross join lateral intelligence_submit(l.id,l.updated_at,'reachable','53000000-0000-4000-8000-000000000031') j
+  where l.id = '53000000-0000-4000-8000-000000000020';
+set local role leadforge_intelligence_worker;
+insert into intelligence_test_state select 'reachable-lease',job_id,lease_id
+  from leadforge_private.intelligence_claim() where website_url = 'https://replacement.example.invalid/';
+select is((select leadforge_private.intelligence_complete(id,lease,'succeeded','reachable',null,
+  'https://replacement.example.invalid/',200,'53000000-0000-4000-8000-000000000043','Replacement is reachable',
+  array[]::uuid[]) from intelligence_test_state where name = 'reachable-lease'),
+  'succeeded','a new job can publish a reachable observation for the replacement website');
+reset role;
+select is((select score from leads where id = '53000000-0000-4000-8000-000000000020'),
+  null::integer,'reachable website removes the 55-point projection with no approved review');
+select is((select array_agg(score) from lead_score_versions), array[55],
+  'losing the last valid factor preserves the prior score revision');
+select is((select observation_status from website_analyses where job_id =
+  (select id from intelligence_test_state where name = 'reachable-job')),
+  'reachable','history still records why the website factor was superseded');
 select * from finish();
 rollback;
