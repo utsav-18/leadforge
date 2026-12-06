@@ -1,12 +1,21 @@
 import { Resolver } from "node:dns/promises";
 import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
+import { isIP } from "node:net";
 import { createWebsiteObserver, type ObservationTransport } from "./website-observation";
+
+export function configuredIntelligenceResolvers() {
+  const servers = process.env.LEADFORGE_INTELLIGENCE_DNS_SERVERS?.split(",").map((s) => s.trim());
+  return servers?.length && servers.every((server) => isIP(server) !== 0) ? servers : null;
+}
 
 const transport: ObservationTransport = {
   async resolve(hostname, signal) {
     signal.throwIfAborted();
     const resolver = new Resolver({ timeout: 1500, tries: 1 });
+    const servers = configuredIntelligenceResolvers();
+    if (!servers) throw new Error("Controlled Intelligence DNS is required");
+    resolver.setServers(servers);
     const cancel = () => resolver.cancel();
     signal.addEventListener("abort", cancel, { once: true });
     try {

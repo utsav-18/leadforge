@@ -19,7 +19,7 @@ const evidenceSummary = z.object({
   type: z.string().min(1).max(80),
   observation: z.string().trim().min(1).max(1000),
   observedAt: timestamp,
-  source: z.literal("website_observation"),
+  source: z.enum(["website_observation", "website_observation_citation", "maintainer_verified"]),
 });
 
 function decodeCursor(value: string, leadId: string) {

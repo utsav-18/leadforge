@@ -38,7 +38,30 @@ The local `intelligence-v1` calculation takes classified evidence for one lead a
 
 The analysis service combines the calculation with the shared deterministic mock provider and structured output validation. The provider receives evidence IDs and timestamps. Response text, URLs, and business contact details stay outside the provider request. Recommendations map scored factors to freelance services and retain the supporting IDs. Missing, duplicate, foreign, or malformed citations block publication. Provider errors follow the bounded retry policy. The hosted worker and fixture worker use the same mock provider.
 
-Publication currently supports the classified HTTP 404 or 410 observation and the existing 55-point broken-website factor. Reachable HTML and unavailable observations produce no new score. Existing legacy scores remain readable, and an unavailable observation preserves the latest published score. The 65-point confirmed missing-website and 25-point review factors pass deterministic scoring tests. Publishing them requires approved ingestion and provenance for confirmed absence and review evidence. A blank imported URL and a review count are insufficient to classify those factors.
+HTTP 404 or 410 remains the worker-verified 55-point broken-website factor. The completion migrations add maintainer approval for the 65-point confirmed missing-website and 25-point verified review factors. A revision includes each supported factor once, with at most one website factor. The latest approved review can carry into a subsequent website analysis. A reachable website supersedes a prior missing-website factor. Unavailable observations preserve the latest published score. Historical revisions remain available.
+
+### Manual evidence workflow
+
+Open a lead and use **Manual evidence** to submit a stable HTTPS source permalink and verification notes. For missing websites, use an explicit business statement or a reliable, permitted business source and document how you confirmed absence. A blank URL alone is insufficient. For review pain points, use a real customer review, verify that it concerns the same business, and summarize the relevant issue without copying review text or personal details. A rating or review count is insufficient. The app never fetches these source references.
+
+The submitter can see their own proposals. Only the database-designated active maintainer can see the full inbox and approve or reject. The maintainer must independently check the source, finding and permitted reuse and record the decision rationale. Approved decisions publish a revision atomically. Rejected decisions keep the audit history and publish no score. The application cannot establish the truth or usage rights of external evidence by itself.
+
+### Completion rollout
+
+Utsav reviews and applies `20261206010100_intelligence_evidence_security.sql` followed by `20261206010200_intelligence_evidence_publication.sql` after an explicitly targeted dry run and local/CI verification. The first migration replaces broad evidence table reads with a column allowlist. The second installs the approval workflow and keeps provenance in private storage. Roll out the application after these migrations.
+
+From the SQL Editor on the intended project, Utsav assigns the approval capability to his existing verified Auth UUID. Verify the account in Authentication and confirm its active profile before using the following statement with the actual UUID in place of the placeholder. The singleton fails closed until assigned. Normal web sessions cannot change it.
+
+```sql
+insert into leadforge_private.intelligence_approver (profile_id)
+select p.id from public.profiles p
+join auth.users u on u.id = p.id
+where p.id = '<verified-maintainer-auth-uuid>'::uuid
+  and p.is_active and u.email_confirmed_at is not null
+returning profile_id;
+```
+
+Confirm exactly one returned row. Verify active submission permissions, maintainer-only decisions, and raw evidence denial using a local fixture and the hosted catalog. Production deployment and worker activation remain separate approvals.
 
 ## Migration and worker boundary
 
@@ -56,9 +79,9 @@ Hosted project `gjzoeyockkcafpqniuin` records all seven migrations with zero pen
 
 The hosted-configured app redirected signed-out requests for `/discovery` and `/leads` to sign-in. Utsav manually confirmed that both pages loaded after signing in with an existing account. This smoke check covered page reads. CRM edits and analysis jobs were outside its scope.
 
-The application omits raw evidence from its responses, but active members retain direct Data API read access to `lead_signals.evidence`. Live observations can store fetched URLs and HTTP status there. Narrow that grant in a reviewed migration and verify sanitized reads before enabling live analysis.
+At the initial Module B deployment, active members retained direct Data API read access to `lead_signals.evidence` even though application responses omitted it. The completion rollout above closes that direct grant and preserves the existing sanitized read contract.
 
-Live analysis still needs a dedicated worker login with only the Intelligence execution role, reviewed DNS and egress isolation, and an owned-site smoke test. Enable `LEADFORGE_INTELLIGENCE_MODE=public` and `LEADFORGE_INTELLIGENCE_EGRESS_READY=1` only after the network review. Publication supports a 55-point broken-website score for HTTP 404/410. The 65-point confirmed missing-website and 25-point verified review factors still need approved evidence ingestion, provenance and publication.
+Live analysis still needs a dedicated worker login, reviewed DNS and egress isolation, and an owned-site smoke test. Follow the [worker runbook](../../apps/worker/README.md) after separate activation approval.
 
 ## Walk through the persisted fixture
 
@@ -68,17 +91,20 @@ Live analysis still needs a dedicated worker login with only the Intelligence ex
 4. Qualify the lead and click **Request re-analysis**. After the worker finishes, confirm two revisions in **Analysis history** and the latest score on the lead. A PATCH using the old lead timestamp returns `STALE_VERSION`.
 5. Run the browser suite with `LEADFORGE_E2E_INTELLIGENCE=1` while the restricted fixture worker is running. The fixture observer consumes a recorded synthetic response and makes no public requests.
 6. To check CRM concurrency in the UI, open the same lead in two tabs. Save new notes and assignment in the first tab. In the second tab, save a change without refreshing and confirm the reload prompt. Then reload, check the manual-contact acknowledgement when moving to **Contacted**, and archive the lead to verify terminal-stage protection.
+7. Assign the disposable active browser fixture as the approver on the local stack. Set `LEADFORGE_E2E_EVIDENCE_APPROVER=1` to exercise evidence submission and approval, the 65-point revision, and sanitized analysis history in Chromium.
 
 ## Acceptance and review
 
 | Checkpoint                      | Verified in the isolated workflow                                                                                                                                                                                              | Remaining review                                                                                                                            |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1. Views and reads              | Protected lead and business pages, search, filters, sorting, narrow viewport, pagination, score breakdowns, evidence and revision history                                                                                      | Dashboard and top navigation expose the module as a preview.                                                                                |
-| 2. CRM and persistence          | Compare-and-set edits, qualification, terminal rules, manual contact, legacy score behavior, immutable score revisions, transactional publication and rollback                                                                 | Confirmed missing-website and review pain-point publication need approved evidence intake.                                                  |
+| 2. CRM and persistence          | Compare-and-set edits, qualification, terminal rules, manual contact, legacy score behavior, maintainer-approved provenance and immutable revisions                                                                            | Deploy the two completion migrations and assign the maintainer.                                                                             |
 | 3. Observations, jobs, AI       | URL and DNS checks, IPv4 pinning with certificate verification, IPv6 exclusion, redirect/time/byte limits, safe failures, leases, bounded retries, duplicate requests, fixture re-analysis, mock citations and recommendations | Verify the deployment network and credential boundary before public mode. Automated network tests use controlled fixtures.                  |
 | 4. Verification and integration | Production build, repository unit and pgTAP suites, and authenticated Chromium covering Discovery CSV admission through CRM and re-analysis. Module C read-only data was inspected through the analysis API.                   | Team review and deployed worker verification remain open. Module C delivery and its confirmation event require the Outreach implementation. |
 
-Final local verification on Node.js 24.13.0 and pnpm 10.24.0 passed 122 unit tests, 182 pgTAP assertions and all 11 authenticated Chromium tests against the built app. Formatting, lint, web and worker TypeScript checks, production build and Git diff checks passed.
+Before the completion changes, local verification on Node.js 24.13.0 and pnpm 10.24.0 passed 122 unit tests, 182 pgTAP assertions and 11 Chromium tests. Formatting, lint, web and worker TypeScript checks, production build and Git diff checks passed.
+
+Completion verification passed 123 unit tests, 209 pgTAP assertions and 12 Chromium tests against a production build on disposable local Supabase. The browser run exercised maintainer approval and the restricted fixture worker. Public fetching and hosted database changes were outside the test scope.
 
 ### Dashboard and navigation
 

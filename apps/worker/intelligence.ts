@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { analyzeWebsite } from "../web/src/features/lead-intelligence/server/analyze-website";
 import type { WebsiteObservation } from "../web/src/features/lead-intelligence/server/website-observation";
+import { configuredIntelligenceResolvers } from "../web/src/features/lead-intelligence/server/website-transport";
 
 type Claim = {
   job_id: string;
@@ -15,10 +16,17 @@ type Claim = {
 
 const roleCheck = `do $$
 begin
-  if not pg_has_role(current_user, 'leadforge_intelligence_worker', 'MEMBER')
-    or exists (select 1 from pg_roles where rolname = current_user and (rolsuper or rolbypassrls or rolcreaterole))
-    or has_table_privilege(current_user, 'public.leads', 'UPDATE')
-    or has_table_privilege(current_user, 'public.phase2_jobs', 'UPDATE') then
+  if current_user <> session_user
+    or not pg_has_role(current_user, 'leadforge_intelligence_worker', 'USAGE')
+    or exists (select 1 from pg_roles where rolname = current_user
+      and (not rolcanlogin or rolsuper or rolbypassrls or rolcreaterole or rolcreatedb or rolreplication))
+    or exists (select 1 from pg_auth_members m join pg_roles r on r.oid = m.roleid
+      where m.member = current_user::regrole
+        and (r.rolname <> 'leadforge_intelligence_worker' or m.admin_option))
+    or exists (select 1 from pg_class t join pg_namespace n on n.oid = t.relnamespace
+      where n.nspname in ('public','leadforge_private','auth') and t.relkind in ('r','p','v','m','f')
+        and (has_any_column_privilege(current_user, t.oid, 'SELECT,INSERT,UPDATE,REFERENCES')
+          or has_table_privilege(current_user, t.oid, 'DELETE,TRUNCATE,TRIGGER'))) then
     raise exception 'Expected a restricted Intelligence worker login';
   end if;
 end
@@ -29,6 +37,8 @@ async function query(sql: string, args: Record<string, string> = {}) {
     const env = { ...process.env };
     delete env.PGHOSTADDR;
     delete env.PGSERVICE;
+    delete env.PGOPTIONS;
+    if (env.LEADFORGE_INTELLIGENCE_MODE === "public") env.PGSSLMODE = "verify-full";
     const container = env.LEADFORGE_FIXTURE_PSQL_CONTAINER;
     const executable = container ? "docker" : (env.LEADFORGE_PSQL ?? "psql");
     const prefix = container ? ["exec", "-i", "--env", "PGPASSWORD", container, "psql"] : [];
@@ -50,7 +60,6 @@ async function query(sql: string, args: Record<string, string> = {}) {
         env.PGUSER!,
         "-d",
         env.PGDATABASE!,
-        ...Object.entries(args).flatMap(([key, value]) => ["-v", `${key}=${value}`]),
       ],
       {
         env,
@@ -81,7 +90,16 @@ async function query(sql: string, args: Record<string, string> = {}) {
           ),
         );
     });
-    command.stdin.end(`${roleCheck}\n${sql}\n`);
+    // Base64 keeps untrusted values out of argv and SQL string syntax.
+    const statement = sql.replace(/:'([a-z]+)'/g, (_, key: string) => {
+      const arg = args[key];
+      if (arg === undefined) throw new Error("Missing Intelligence database parameter");
+      const encoded = Buffer.from(arg, "utf8").toString("base64");
+      return `convert_from(decode('${encoded}','base64'),'UTF8')`;
+    });
+    command.stdin.end(
+      `set statement_timeout = '12s'; set lock_timeout = '4s';\n${roleCheck}\n${statement}\n`,
+    );
   });
 }
 
@@ -113,19 +131,22 @@ async function runOnce(fixture: boolean) {
     website.status === "unavailable" &&
     ["transport_failure", "timeout", "busy"].includes(website.reason);
   if (transient || !opportunity?.ok) {
-    await query("select leadforge_private.intelligence_complete(:'job', :'lease', :'outcome');", {
-      job: claim.job_id,
-      lease: claim.lease_id,
-      outcome:
-        transient || (opportunity && !opportunity.ok && opportunity.code === "PROVIDER_ERROR")
-          ? "retry"
-          : "failed",
-    });
+    await query(
+      "select leadforge_private.intelligence_complete(:'job'::uuid, :'lease'::uuid, :'outcome');",
+      {
+        job: claim.job_id,
+        lease: claim.lease_id,
+        outcome:
+          transient || (opportunity && !opportunity.ok && opportunity.code === "PROVIDER_ERROR")
+            ? "retry"
+            : "failed",
+      },
+    );
     return true;
   }
   await query(
     `select leadforge_private.intelligence_complete(
-    :'job', :'lease', 'succeeded', :'observation', nullif(:'reason',''), nullif(:'url',''),
+    :'job'::uuid, :'lease'::uuid, 'succeeded', :'observation', nullif(:'reason',''), nullif(:'url',''),
     nullif(:'status','')::integer, nullif(:'evidence','')::uuid, :'summary', :'references'::uuid[]
   );`,
     {
@@ -148,13 +169,16 @@ async function main() {
   const fixture = mode === "fixture";
   const container = process.env.LEADFORGE_FIXTURE_PSQL_CONTAINER;
   if (
-    !process.env.PGHOST ||
-    !process.env.PGUSER ||
+    !/^(?:[a-zA-Z0-9.-]+|::1)$/.test(process.env.PGHOST ?? "") ||
+    !/^[a-zA-Z0-9_]+$/.test(process.env.PGUSER ?? "") ||
     !/^\w+$/.test(process.env.PGDATABASE ?? "") ||
     !/^\d{1,5}$/.test(process.env.PGPORT ?? "") ||
     (container && (!fixture || !/^supabase_db_[\w-]+$/.test(container))) ||
-    (fixture && !["127.0.0.1", "::1"].includes(process.env.PGHOST)) ||
-    (!fixture && (mode !== "public" || process.env.LEADFORGE_INTELLIGENCE_EGRESS_READY !== "1"))
+    (fixture && !["127.0.0.1", "::1"].includes(process.env.PGHOST ?? "")) ||
+    (!fixture &&
+      (mode !== "public" ||
+        process.env.LEADFORGE_INTELLIGENCE_EGRESS_READY !== "1" ||
+        !configuredIntelligenceResolvers()))
   ) {
     throw new Error(
       "Configure a scoped worker login and either loopback fixture mode or approved isolated egress",

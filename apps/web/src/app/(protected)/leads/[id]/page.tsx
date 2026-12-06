@@ -6,6 +6,8 @@ import { CrmEditor } from "@/features/lead-intelligence/components/crm-editor";
 import { AnalysisHistory } from "@/features/lead-intelligence/components/analysis-history";
 import { readAnalyses } from "@/features/lead-intelligence/server/analyses";
 import { listAssignees } from "@/features/lead-intelligence/server/crm";
+import { ManualEvidence } from "@/features/lead-intelligence/components/manual-evidence";
+import { readEvidenceInbox } from "@/features/lead-intelligence/server/evidence";
 import { ScoreBreakdown } from "@/features/lead-intelligence/components/score-breakdown";
 import {
   dateLabel,
@@ -19,7 +21,10 @@ import {
 import { requireIntelligenceMember } from "@/features/lead-intelligence/server/access";
 import { getLead } from "@/features/lead-intelligence/server/reads";
 
-type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ history?: string }> };
+type Props = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ history?: string; evidence?: string }>;
+};
 
 export default function LeadPage(props: Props) {
   return (
@@ -36,10 +41,12 @@ async function LeadDetail({ params, searchParams }: Props) {
   const { id } = await params;
   const query = await searchParams;
   const cursor = typeof query.history === "string" ? query.history : undefined;
-  const [result, assignees, history] = await Promise.all([
+  const evidenceCursor = typeof query.evidence === "string" ? query.evidence : undefined;
+  const [result, assignees, history, inbox] = await Promise.all([
     getLead(client, id),
     listAssignees(client),
     readAnalyses(client, id, 5, cursor),
+    readEvidenceInbox(client, id, evidenceCursor),
   ]);
   if (!result.ok) {
     if (result.code === "NOT_FOUND") notFound();
@@ -115,7 +122,10 @@ async function LeadDetail({ params, searchParams }: Props) {
             View business profile
           </Link>
         </section>
-        <ScoreBreakdown score={summary.score} revision={result.scores[0]} />
+        <ScoreBreakdown
+          score={summary.score}
+          revision={summary.score === null ? undefined : result.scores[0]}
+        />
       </div>
       <CrmEditor
         key={summary.updatedAt}
@@ -129,6 +139,12 @@ async function LeadDetail({ params, searchParams }: Props) {
         stage={summary.stage}
         history={history}
         paged={Boolean(cursor)}
+      />
+      <ManualEvidence
+        leadId={id}
+        isOpen={!["won", "lost", "archived"].includes(summary.stage)}
+        inbox={inbox}
+        paged={Boolean(evidenceCursor)}
       />
       <section className={panel} aria-labelledby="evidence-history">
         <h2 className="font-semibold" id="evidence-history">
