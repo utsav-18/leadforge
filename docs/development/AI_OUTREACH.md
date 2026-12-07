@@ -20,4 +20,4 @@ LeadForge cannot recall text copied into another app. Recheck the recipient befo
 
 [`20261207000200_ai_outreach.sql`](../../supabase/migrations/20261207000200_ai_outreach.sql) adds private drafts, versions, consent and contact records behind active-member RPCs. The shared suppression registry and trusted events are reused. No worker, scheduler, external delivery, or AI credentials are required.
 
-Utsav reviews the PR and performs an explicit-target dry run before applying the sole pending migration. Deploy the corresponding web app after the migration. Develop and exercise the contact flow using synthetic fixtures on isolated Supabase. No tests require real delivery.
+This migration is applied on the shared hosted project (verified 7 December 2026). Develop and exercise the contact flow using synthetic fixtures on isolated Supabase. No tests require real delivery.

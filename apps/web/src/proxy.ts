@@ -41,7 +41,7 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-const protectedPages = ["/dashboard", "/discovery"];
+const protectedPages = ["/dashboard", "/discovery", "/leads", "/businesses", "/outreach"];
 
 // API routes are matched so sessions refresh; they authorize themselves and return JSON errors.
 export const config = {
@@ -49,7 +49,12 @@ export const config = {
     "/login",
     "/dashboard/:path*",
     "/discovery/:path*",
+    "/leads/:path*",
+    "/businesses/:path*",
+    "/outreach/:path*",
     "/api/campaigns/:path*",
     "/api/discovery-runs/:path*",
+    "/api/leads/:path*",
+    "/api/businesses/:path*",
   ],
 };
