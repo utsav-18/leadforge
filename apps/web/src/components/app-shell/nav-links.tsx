@@ -1,6 +1,6 @@
 "use client";
 
-import { Brain, LayoutDashboard, Radar } from "lucide-react";
+import { Brain, LayoutDashboard, Radar, Send } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -8,12 +8,13 @@ const links = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/discovery", label: "Discovery", icon: Radar },
   { href: "/leads", label: "Lead Intelligence", icon: Brain },
+  { href: "/outreach", label: "Outreach", icon: Send },
 ] as const;
 
 export function NavLinks() {
   const pathname = usePathname();
   return (
-    <ul className="flex items-center gap-1">
+    <ul className="flex flex-wrap items-center gap-1">
       {links.map(({ href, label, icon: Icon }) => {
         const current =
           pathname === href ||

@@ -74,6 +74,8 @@ Lead Discovery and Lead Intelligence / CRM are deployed to the shared hosted pro
 
 Centralised hosted-first development is approved. Configure the shared hosted URL and publishable key in each ignored `apps/web/.env.local` and sign in with your existing individual account. Everyday app development works without Docker or local Supabase. Run fixture mutations, migration validation, security tests and destructive checks on isolated local Supabase or CI. Submit versioned SQL through GitHub PRs. Only Utsav approves and applies hosted migrations.
 
+The [AI Outreach runbook](docs/development/AI_OUTREACH.md) describes the manual draft, approval, send log, and follow-up workflow.
+
 Follow the [development setup](docs/development/DEVELOPMENT_SETUP.md) and [Supabase runbook](supabase/README.md). See the [Phase 1 handoff](docs/development/PHASE_1_HANDOFF.md) for feature ownership and shared contracts.
 
 The [Phase 2A plan](docs/development/PHASE_2_PLAN.md) and [shared foundation design](docs/development/PHASE_2_SHARED_FOUNDATION.md) record the planning and implementation decisions. See [team ownership](TEAM.md) for the module boundaries.
