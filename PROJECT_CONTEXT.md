@@ -135,9 +135,9 @@ Phase 1 introduced private Supabase Auth, active profiles, a protected dashboard
 
 Phase 2B and corrected Lead Discovery are deployed. Corrective PR #4 merged at `25a77e4`. At the close of that rollout, all six migrations were applied and all 11 application tables had RLS enabled. The [Discovery verification](docs/development/LEAD_DISCOVERY.md#hosted-deployment-verification) records the existing-account login, Discovery access and 139 passing isolated database assertions. Individual end-to-end confirmation after that rollout remains pending for the other two developers.
 
-Module B merged in PR #6 at `357b60d`. Hosted Supabase records nine applied migrations through the evidence security and publication rollout. The [Module B runbook](docs/development/LEAD_INTELLIGENCE.md) records the manual workflow, maintainer approval and pending automated-enqueue shutdown. Worker hosting and public website analysis are deferred. Real AI providers, outreach delivery and demos remain future work.
+Module B merged in PR #6 at `357b60d`. Hosted Supabase records nine applied migrations through the evidence security and publication rollout. The [Module B runbook](docs/development/LEAD_INTELLIGENCE.md) records the manual workflow and maintainer approval. The manual-operation migration `20261207000100` has since been applied, so automated analysis is blocked on hosted. Worker hosting and public website analysis are deferred. Real AI providers, outreach delivery and demos remain future work.
 
-All three V1 modules are implemented and verified end to end on isolated local Supabase, including a full browser walkthrough from discovery to a won client. The [V1 release and handover](docs/development/V1_RELEASE.md) records the final status and the pending hosted rollout of `20261207000200_ai_outreach.sql`.
+All three V1 modules are implemented and verified end to end on isolated local Supabase, including a full browser walkthrough from discovery to a won client. The [V1 release and handover](docs/development/V1_RELEASE.md) records the final status. All 11 migrations, including `20261207000200_ai_outreach.sql`, are applied on hosted.
 
 ## Deferred possibilities
 

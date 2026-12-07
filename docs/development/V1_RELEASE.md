@@ -1,6 +1,6 @@
 # LeadForge V1 Release and Handover
 
-**Audience** The Naam Aur Daam team (Manish, Muskan, Utsav). **Status** V1 scope implemented and verified on isolated local Supabase. Hosted rollout of the final migrations is pending with Utsav.
+**Audience** The Naam Aur Daam team (Manish, Muskan, Utsav). **Status** V1 released. All 11 migrations are applied on the shared hosted project, and the app is verified against it.
 
 ## What V1 does
 
@@ -36,7 +36,7 @@ All 11 migrations replay cleanly on a fresh local stack, in this order:
 
 `20261130000100` · `20261130000200` · `20261202000100` · `20261202000150` · `20261202000200` · `20261202000300` · `20261206010000` · `20261206010100` · `20261206010200` · `20261207000100` · `20261207000200`
 
-**Hosted** (`gjzoeyockkcafpqniuin`): `20261207000200_ai_outreach.sql` is pending. The README previously recorded nine applied migrations with `20261207000100_intelligence_manual_operation.sql` also pending, so Utsav's dry run must confirm the exact pending list before applying. Only Utsav applies hosted migrations, after CI passes and with an explicit target.
+**Hosted** (`gjzoeyockkcafpqniuin`): all 11 are applied and none are pending. This was verified on 7 December 2026 with a member account and read-only probes: an object or permission introduced by each migration is present, including the Intelligence manual-operation block (`20261207000100`) and the Outreach workspace (`20261207000200`). Future migrations follow the same rule: only Utsav applies them, after CI passes and with an explicit target.
 
 ## Verification (7 December 2026, `main` plus the V1 integration branch)
 
@@ -50,12 +50,23 @@ All 11 migrations replay cleanly on a fresh local stack, in this order:
 
 `apps/web/tests/full-workflow.spec.ts` drives one synthetic lead through the whole chain in the browser: CSV discovery, evidence, approval, 65/100 score, a cited draft, consent, approval, handoff, sent, follow-up, reply, and CRM stages through to won.
 
-## Hosted rollout checklist (Utsav)
+## Hosted verification (7 December 2026)
 
-1. Merge the V1 integration PR after CI passes.
-2. Run the explicit-target migration list and dry run from the [Supabase runbook](../../supabase/README.md#reviewed-hosted-migration). Confirm the pending list (see above).
-3. Apply the pending migrations, then confirm zero pending and RLS on all application tables.
-4. Each developer signs in to the hosted app and opens Dashboard, Discovery, Lead Intelligence and Outreach. Use only synthetic or owned recipients for any check, and send nothing.
+Run read-only with Manish's existing account against `gjzoeyockkcafpqniuin`. No hosted records were created and no messages were sent.
+
+| Check                                                                    | Result                                              |
+| ------------------------------------------------------------------------ | --------------------------------------------------- |
+| Migration markers for all 11 migrations                                  | Present                                             |
+| Anonymous access to application tables and the Outreach workspace        | Denied (`42501`)                                    |
+| `leadforge_private` through the Data API                                 | Not exposed (`406`)                                 |
+| Raw evidence column on `lead_signals`                                    | Revoked for members                                 |
+| Evidence approval by a non-maintainer                                    | Denied ("Maintainer approval required")             |
+| Automated analysis and `intelligence_submit`                             | Blocked                                             |
+| Public sign-up                                                           | Disabled                                            |
+| Dashboard, Discovery, Lead Intelligence and Outreach, desktop and mobile | Load with no errors                                 |
+| Signed-out visits to every module                                        | Redirected to `/login` with no data in the response |
+
+The end-to-end workflow is covered by the isolated full-workflow browser test above, so it was not repeated on the shared database.
 
 ## Known limitations
 

@@ -12,3 +12,12 @@ test("the application has no public signup route", async ({ request }) => {
   const response = await request.get("/signup");
   expect(response.status()).toBe(404);
 });
+
+test("every protected module redirects on the server so sessions refresh", async ({ request }) => {
+  for (const path of ["/dashboard", "/discovery", "/leads", "/businesses/x", "/outreach"]) {
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status(), path).toBe(307);
+    expect(response.headers().location, path).toMatch(/\/login$/);
+    expect(response.headers()["cache-control"], path).toContain("no-store");
+  }
+});
