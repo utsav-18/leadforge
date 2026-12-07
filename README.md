@@ -70,7 +70,7 @@ scripts/            Planned repository tooling
 
 ## Current status
 
-Lead Discovery and the Lead Intelligence / CRM preview are deployed to the shared hosted project `gjzoeyockkcafpqniuin`. All seven migrations are applied, zero are pending, and all 13 application tables have RLS enabled. See the [Discovery rollout record](docs/development/LEAD_DISCOVERY.md#hosted-deployment-verification) and the [Module B deployment status and live-analysis limits](docs/development/LEAD_INTELLIGENCE.md#hosted-deployment-verification).
+Lead Discovery and Lead Intelligence / CRM are deployed to the shared hosted project `gjzoeyockkcafpqniuin`. Nine migrations are applied, and all 13 application tables have RLS enabled. Module B uses manual evidence and maintainer-approved scoring. See the [Module B verification and pending manual-operation rollout](docs/development/LEAD_INTELLIGENCE.md#hosted-deployment-verification).
 
 Centralised hosted-first development is approved. Configure the shared hosted URL and publishable key in each ignored `apps/web/.env.local` and sign in with your existing individual account. Everyday app development works without Docker or local Supabase. Run fixture mutations, migration validation, security tests and destructive checks on isolated local Supabase or CI. Submit versioned SQL through GitHub PRs. Only Utsav approves and applies hosted migrations.
 

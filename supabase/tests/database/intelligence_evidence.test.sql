@@ -97,6 +97,11 @@ select throws_ok($$select intelligence_decide_evidence(id,true,'A known website 
   from evidence_state where name = 'conflicting'$$, '22023', null, 'known website blocks conflicting no-website publication');
 select is((select intelligence_decide_evidence(id,false,'A known website contradicts the directory listing')
   from evidence_state where name = 'conflicting'), null::uuid, 'maintainer rejection creates no score revision');
+-- Manual publication above runs with the deployed grant. This rollback-only grant
+-- lets the rest of the test cover historical worker evidence and score transitions.
+reset role;
+grant execute on function public.intelligence_submit(uuid,timestamptz,text,uuid) to authenticated;
+set local role authenticated;
 insert into evidence_state (name,id)
   select 'website-job', j.id from leads l cross join lateral intelligence_submit(
     l.id,l.updated_at,'website-job','54000000-0000-4000-8000-000000000030') j

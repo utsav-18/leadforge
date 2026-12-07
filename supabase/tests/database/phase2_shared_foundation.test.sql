@@ -42,7 +42,7 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub":"31000000-0000-4000-8000-000000000002","role":"authenticated"}';
 select throws_ok($$select public.phase2_admit_lead('31000000-0000-4000-8000-000000000011')$$,
   '42501', null, 'inactive member cannot admit leads');
-select throws_ok($$select * from public.phase2_enqueue_job('intelligence.analyze',
+select throws_ok($$select * from public.phase2_enqueue_job('outreach.remind',
   '31000000-0000-4000-8000-000000000030','inactive','31000000-0000-4000-8000-000000000040')$$,
   '42501', null, 'inactive member cannot enqueue');
 select throws_ok($$update public.profiles set is_active = true where id = auth.uid()$$,
@@ -66,7 +66,7 @@ select throws_ok($$insert into public.events(event_type,origin) values ('forged'
   '42501', null, 'audit event cannot be forged');
 select throws_ok($$select leadforge_private.phase2_activity('forged',auth.uid(),null,null,null,'{}')$$,
   '42501', null, 'member cannot execute the event writer');
-select throws_ok($$select * from leadforge_private.phase2_claim_job('intelligence.analyze')$$,
+select throws_ok($$select * from leadforge_private.phase2_claim_job('outreach.remind')$$,
   '42501', null, 'member cannot claim jobs');
 select throws_ok($$update public.phase2_jobs set status = 'succeeded'$$,
   '42501', null, 'member cannot change queue state');
@@ -116,12 +116,12 @@ select throws_ok($$select * from public.phase2_enqueue_job('discovery.run',
   '31000000-0000-4000-8000-000000000030','wrong-kind','31000000-0000-4000-8000-000000000040')$$,
   'P0002', null, 'job kind must match an eligible resource');
 insert into phase2_test_refs (id)
-select id from public.phase2_enqueue_job('intelligence.analyze',
+select id from public.phase2_enqueue_job('outreach.remind',
   '31000000-0000-4000-8000-000000000030','job','31000000-0000-4000-8000-000000000040');
-select is((select id from public.phase2_enqueue_job('intelligence.analyze',
+select is((select id from public.phase2_enqueue_job('outreach.remind',
   '31000000-0000-4000-8000-000000000030','job','31000000-0000-4000-8000-000000000040')),
   (select id from phase2_test_refs), 'duplicate enqueue returns the same job');
-select throws_ok($$select * from public.phase2_enqueue_job('intelligence.analyze',
+select throws_ok($$select * from public.phase2_enqueue_job('outreach.remind',
   '31000000-0000-4000-8000-000000000030','job','31000000-0000-4000-8000-000000000040','2026-12-01T00:00:00Z')$$,
   '23505', null, 'different inputs cannot reuse an idempotency key');
 select is((select count(*) from public.phase2_get_job((select id from phase2_test_refs))),1::bigint,
@@ -135,8 +135,8 @@ select throws_ok($$select * from public.phase2_jobs$$, '42501', null, 'worker ha
 select throws_ok($$select public.phase2_admit_lead('31000000-0000-4000-8000-000000000010')$$,
   '42501', null, 'worker has no team action access');
 insert into phase2_test_refs (id, lease_id, attempt)
-select id, lease_id, attempt from leadforge_private.phase2_claim_job('intelligence.analyze');
-select is((select count(*) from leadforge_private.phase2_claim_job('intelligence.analyze')),0::bigint,
+select id, lease_id, attempt from leadforge_private.phase2_claim_job('outreach.remind');
+select is((select count(*) from leadforge_private.phase2_claim_job('outreach.remind')),0::bigint,
   'leased job cannot be claimed twice');
 select throws_ok($$select leadforge_private.phase2_complete_job(id,lease_id,'discovery.run','succeeded')
   from phase2_test_refs where attempt = 1$$, '40001', null, 'worker cannot complete a lease under the wrong kind');
@@ -146,15 +146,15 @@ update public.phase2_jobs set lease_expires_at = clock_timestamp() - interval '1
 where id = (select id from phase2_test_refs where attempt = 1);
 
 set local role leadforge_worker;
-select throws_ok($$select leadforge_private.phase2_complete_job(id,lease_id,'intelligence.analyze','succeeded')
+select throws_ok($$select leadforge_private.phase2_complete_job(id,lease_id,'outreach.remind','succeeded')
   from phase2_test_refs where attempt = 1$$, '40001', null, 'expired lease completion denied');
 insert into phase2_test_refs (id, lease_id, attempt)
-select id, lease_id, attempt from leadforge_private.phase2_claim_job('intelligence.analyze');
+select id, lease_id, attempt from leadforge_private.phase2_claim_job('outreach.remind');
 select isnt((select lease_id from phase2_test_refs where attempt = 2),
   (select lease_id from phase2_test_refs where attempt = 1), 'reclaimed job receives a different lease');
-select is((select leadforge_private.phase2_complete_job(id,lease_id,'intelligence.analyze','retry')
+select is((select leadforge_private.phase2_complete_job(id,lease_id,'outreach.remind','retry')
   from phase2_test_refs where attempt = 2),'queued','retry releases lease and schedules backoff');
-select is((select count(*) from leadforge_private.phase2_claim_job('intelligence.analyze')),0::bigint,
+select is((select count(*) from leadforge_private.phase2_claim_job('outreach.remind')),0::bigint,
   'backoff prevents immediate reclaim');
 
 reset role;
@@ -162,10 +162,10 @@ update public.phase2_jobs set available_at = clock_timestamp() - interval '1 sec
 where id = (select id from phase2_test_refs where attempt = 2);
 set local role leadforge_worker;
 insert into phase2_test_refs (id, lease_id, attempt)
-select id, lease_id, attempt from leadforge_private.phase2_claim_job('intelligence.analyze');
-select is((select leadforge_private.phase2_complete_job(id,lease_id,'intelligence.analyze','retry')
+select id, lease_id, attempt from leadforge_private.phase2_claim_job('outreach.remind');
+select is((select leadforge_private.phase2_complete_job(id,lease_id,'outreach.remind','retry')
   from phase2_test_refs where attempt = 3),'failed','retry cap makes third attempt terminal');
-select is((select count(*) from leadforge_private.phase2_claim_job('intelligence.analyze')),0::bigint,
+select is((select count(*) from leadforge_private.phase2_claim_job('outreach.remind')),0::bigint,
   'terminal jobs never replay');
 
 reset role;

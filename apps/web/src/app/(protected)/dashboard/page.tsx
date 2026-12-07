@@ -20,7 +20,7 @@ const modules = [
   {
     title: "Lead Intelligence",
     owner: "Muskan",
-    text: "Lead review, CRM updates, and evidence-backed scores from fixture analyses.",
+    text: "Manual evidence review, lead scoring, and CRM updates.",
     icon: Brain,
     href: "/leads",
     status: "Preview",

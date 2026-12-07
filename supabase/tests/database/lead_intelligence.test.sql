@@ -36,6 +36,21 @@ select throws_ok($$select * from leadforge_private.intelligence_claim()$$,
   '42501', null, 'a member cannot claim jobs');
 select throws_ok($$update leads set score = 100$$, '42501', null, 'a member cannot publish a score');
 select throws_ok($$select * from intelligence_submit('53000000-0000-4000-8000-000000000020',
+  '2026-11-30T00:00:00Z','manual-mode','53000000-0000-4000-8000-000000000030')$$,
+  '42501', null, 'an active member cannot submit automated analysis');
+select throws_ok($$select * from public.phase2_enqueue_job('intelligence.analyze',
+  '53000000-0000-4000-8000-000000000020','manual-mode','53000000-0000-4000-8000-000000000030')$$,
+  '42501', 'Automated analysis unavailable', 'the shared queue cannot bypass manual mode');
+select throws_ok($$select * from leadforge_private.phase2_enqueue_job('intelligence.analyze',
+  '53000000-0000-4000-8000-000000000020','manual-mode','53000000-0000-4000-8000-000000000030')$$,
+  '42501', null, 'the shared queue implementation is private');
+reset role;
+select is((select count(*) from phase2_jobs), 0::bigint, 'blocked submissions create no jobs');
+
+-- Restore the former grant only inside this rolled-back test to exercise the retained worker.
+grant execute on function public.intelligence_submit(uuid,timestamptz,text,uuid) to authenticated;
+set local role authenticated;
+select throws_ok($$select * from intelligence_submit('53000000-0000-4000-8000-000000000020',
   '2026-11-29T00:00:00Z','stale','53000000-0000-4000-8000-000000000030')$$,
   '40001', null, 'submission rejects a stale revision');
 insert into intelligence_test_state (name,id) select 'submitted',id
