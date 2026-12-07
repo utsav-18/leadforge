@@ -174,6 +174,9 @@ test("an admitted business appears in the lead pipeline and details", async ({ p
       evidence: [{ source: "maintainer_verified" }],
     });
     expect(JSON.stringify(result)).not.toContain(source);
+    const historyPanel = page.getByRole("region", { name: "Analysis history" });
+    await expect(historyPanel.getByText("Automated analysis unavailable")).toBeVisible();
+    await expect(historyPanel.getByRole("button", { name: /^Request/ })).toHaveCount(0);
   }
 
   await page.getByLabel("Next stage").selectOption("archived");

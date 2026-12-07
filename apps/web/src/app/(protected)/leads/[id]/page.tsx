@@ -133,13 +133,7 @@ async function LeadDetail({ params, searchParams }: Props) {
         notes={notes ?? ""}
         assignees={assignees.data}
       />
-      <AnalysisHistory
-        leadId={id}
-        updatedAt={summary.updatedAt}
-        stage={summary.stage}
-        history={history}
-        paged={Boolean(cursor)}
-      />
+      <AnalysisHistory leadId={id} history={history} paged={Boolean(cursor)} />
       <ManualEvidence
         leadId={id}
         isOpen={!["won", "lost", "archived"].includes(summary.stage)}

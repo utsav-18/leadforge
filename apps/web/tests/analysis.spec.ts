@@ -1,15 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 
-test("Discovery admission flows through Intelligence publication, CRM and re-analysis", async ({
-  page,
-}) => {
+test("automated analysis submissions require a session", async ({ request }) => {
+  const response = await request.post(`/api/leads/${randomUUID()}/analyses`);
+  expect(response.status()).toBe(401);
+  expect(await response.json()).toMatchObject({ error: { code: "UNAUTHENTICATED" } });
+});
+
+test("an active member can read analysis history but cannot enqueue", async ({ page }) => {
   const email = process.env.LEADFORGE_E2E_ACTIVE_EMAIL;
   const password = process.env.LEADFORGE_E2E_PASSWORD;
-  test.skip(
-    !email || !password || process.env.LEADFORGE_E2E_INTELLIGENCE !== "1",
-    "Requires isolated Supabase and the restricted fixture worker.",
-  );
+  test.skip(!email || !password, "Requires isolated Supabase.");
   test.setTimeout(90_000);
   await page.goto("/login");
   await page.getByLabel("Email").fill(email!);
@@ -58,84 +59,19 @@ test("Discovery admission flows through Intelligence publication, CRM and re-ana
   const leadApi = `/api/leads/${lead.id}`;
   const analyses = `${leadApi}/analyses`;
   await page.goto(`/leads/${lead.id}`);
-  await page.getByRole("button", { name: "Request analysis", exact: true }).click();
-  await expect(
-    page.getByText("Diagnose and repair the existing website", { exact: true }),
-  ).toBeVisible({ timeout: 25_000 });
-  const { data: published } = await (await page.request.get(leadApi)).json();
-  expect(published.lead.score).toBe(55);
-  expect(published.scores[0].factors[0].evidenceIds).toEqual(published.evidenceIds);
-  const { data: history } = await (await page.request.get(analyses)).json();
-  expect(history.items[0]).toMatchObject({
-    status: "succeeded",
-    observationStatus: "broken",
-    recommendations: [{ evidenceIds: published.evidenceIds }],
-    evidence: [
-      {
-        id: published.evidenceIds[0],
-        analysisId: history.items[0].id,
-        observation: "The public page returned HTTP 404.",
-        source: "website_observation",
-      },
-    ],
-  });
-  expect(history.items[0].evidence[0]).not.toHaveProperty("sourceUrl");
-  await expect(
-    page
-      .getByRole("region", { name: "Evidence history", exact: true })
-      .getByText("The public page returned HTTP 404."),
-  ).toBeVisible();
-  const analysisHistory = page.getByRole("region", { name: "Analysis history" });
-  const evidenceLink = analysisHistory.getByRole("link", { name: /^Evidence / }).first();
-  await evidenceLink.click();
-  await expect(page.locator(":target")).toContainText("The public page returned HTTP 404.");
+  const history = page.getByRole("region", { name: "Analysis history" });
+  await expect(history.getByText("Automated analysis unavailable")).toBeVisible();
+  await expect(history.getByRole("button", { name: /^Request/ })).toHaveCount(0);
 
-  const stale = await page.request.patch(leadApi, {
-    data: {
-      stage: "qualified",
-      expectedUpdatedAt: lead.updatedAt,
-    },
+  const response = await page.request.post(analyses, {
+    headers: { "Idempotency-Key": suffix },
+    data: { expectedUpdatedAt: lead.updatedAt },
   });
-  expect(stale.status()).toBe(409);
-  expect((await stale.json()).error.code).toBe("STALE_VERSION");
-  await page.getByLabel("Next stage").selectOption("qualified");
-  await page.getByRole("button", { name: "Update stage" }).click();
-  await expect
-    .poll(async () => (await (await page.request.get(leadApi)).json()).data.lead.stage)
-    .toBe("qualified");
-  const current = (await (await page.request.get(leadApi)).json()).data.lead;
-  const invalid = await page.request.patch(leadApi, {
-    data: {
-      stage: "won",
-      expectedUpdatedAt: current.updatedAt,
-    },
-  });
-  expect(invalid.status()).toBe(409);
-  expect((await invalid.json()).error.code).toBe("INVALID_TRANSITION");
+  expect(response.status()).toBe(503);
+  expect(await response.json()).toMatchObject({ error: { code: "PROVIDER_UNAVAILABLE" } });
+  expect(response.headers()["cache-control"]).toBe("private, no-store");
 
-  const repeat = {
-    headers: { "Idempotency-Key": randomUUID() },
-    data: { expectedUpdatedAt: current.updatedAt },
-  };
-  const [first, second] = await Promise.all([
-    page.request.post(analyses, repeat),
-    page.request.post(analyses, repeat),
-  ]);
-  expect(first.status()).toBe(202);
-  expect(second.status()).toBe(202);
-  expect((await first.json()).data.id).toBe((await second.json()).data.id);
-  await expect
-    .poll(
-      async () => {
-        const revision = await page.request.get(`${analyses}?limit=1`);
-        return (await revision.json()).data?.items[0]?.status;
-      },
-      { timeout: 25_000 },
-    )
-    .toBe("succeeded");
-  const { data: recent } = await (await page.request.get(`${analyses}?limit=1`)).json();
-  expect(recent.nextCursor).toBeTruthy();
-  const earlier = await page.request.get(`${analyses}?limit=1&cursor=${recent.nextCursor}`);
-  expect((await earlier.json()).data.items[0].id).toBe(history.items[0].id);
-  expect((await (await page.request.get(leadApi)).json()).data.scores).toHaveLength(2);
+  const result = await page.request.get(analyses);
+  expect(result.status()).toBe(200);
+  expect(await result.json()).toMatchObject({ data: { items: [], nextCursor: null } });
 });

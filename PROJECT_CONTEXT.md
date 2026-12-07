@@ -135,7 +135,7 @@ Phase 1 introduced private Supabase Auth, active profiles, a protected dashboard
 
 Phase 2B and corrected Lead Discovery are deployed. Corrective PR #4 merged at `25a77e4`. At the close of that rollout, all six migrations were applied and all 11 application tables had RLS enabled. The [Discovery verification](docs/development/LEAD_DISCOVERY.md#hosted-deployment-verification) records the existing-account login, Discovery access and 139 passing isolated database assertions. Individual end-to-end confirmation after that rollout remains pending for the other two developers.
 
-Module B merged in PR #6 at `357b60d`. Hosted Supabase records all seven migrations with zero pending, all 13 application tables have RLS enabled, and all three permanent Auth accounts remain confirmed with active profiles. The [Intelligence and CRM preview](docs/development/LEAD_INTELLIGENCE.md#hosted-deployment-verification) documents the hosted checks, raw evidence access and remaining worker and scoring work. Real AI providers, outreach delivery and demos remain future work.
+Module B merged in PR #6 at `357b60d`. Hosted Supabase records nine applied migrations through the evidence security and publication rollout. The [Module B runbook](docs/development/LEAD_INTELLIGENCE.md) records the manual workflow, maintainer approval and pending automated-enqueue shutdown. Worker hosting and public website analysis are deferred. Real AI providers, outreach delivery and demos remain future work.
 
 ## Deferred possibilities
 

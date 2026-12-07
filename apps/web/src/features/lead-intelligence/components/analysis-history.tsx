@@ -1,22 +1,16 @@
 import Link from "next/link";
 import type { readAnalyses } from "../server/analyses";
-import { AnalysisControls } from "./analysis-controls";
 import { ScoreBreakdown } from "./score-breakdown";
 import { dateLabel, inlineLink, label, panel } from "./workspace";
 
 type History = Awaited<ReturnType<typeof readAnalyses>>;
-const closed = new Set(["won", "lost", "archived"]);
 
 export function AnalysisHistory({
   leadId,
-  updatedAt,
-  stage,
   history,
   paged,
 }: {
   leadId: string;
-  updatedAt: string;
-  stage: string;
   history: History;
   paged: boolean;
 }) {
@@ -26,23 +20,13 @@ export function AnalysisHistory({
       <h2 id="analysis-history" className="font-semibold">
         Analysis history
       </h2>
+      <p className="text-muted-foreground mt-2 text-sm">Automated analysis unavailable</p>
       {!history.ok ? (
         <p role="alert" className="text-muted-foreground mt-2 text-sm">
           Analysis history is unavailable.
         </p>
       ) : (
         <>
-          {!paged && !closed.has(stage) && (
-            <AnalysisControls
-              key={`${updatedAt}:${history.items[0]?.id}:${history.items[0]?.status}`}
-              leadId={leadId}
-              updatedAt={updatedAt}
-              active={history.items.some(
-                ({ status }) => status === "queued" || status === "running",
-              )}
-              hasHistory={history.items.length > 0}
-            />
-          )}
           {history.items.length ? (
             <ul className="mt-3 divide-y">
               {history.items.map((item) => (

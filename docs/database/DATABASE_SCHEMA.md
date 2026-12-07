@@ -2,7 +2,7 @@
 
 Phase 1 tables are defined in the [foundation migration](../../supabase/migrations/20261130000100_phase_1_foundation.sql). PostgreSQL is the source of truth for constraints and privileges.
 
-The shared hosted project `gjzoeyockkcafpqniuin` records all seven migrations through `20261206010000` with zero pending. All 13 application tables have RLS enabled, and all three confirmed Auth accounts retain active profiles. The earlier [Discovery deployment verification](../development/LEAD_DISCOVERY.md#hosted-deployment-verification) records the catalog comparison against an isolated replay and 139 passing database regression assertions.
+The shared hosted project `gjzoeyockkcafpqniuin` records nine applied migrations through `20261206010200`. All 13 application tables have RLS enabled. The earlier [Discovery deployment verification](../development/LEAD_DISCOVERY.md#hosted-deployment-verification) records the catalog comparison against an isolated replay and 139 passing database regression assertions.
 
 The deployed [Phase 2B migration](../../supabase/migrations/20261130000200_phase2_shared_foundation.sql) provides durable job state, versioned activity metadata, and controlled lead admission and transitions. It removes direct lead creation, campaign reassignment, stage, score and evidence writes from active client roles. The [migration plan](PHASE_2_MIGRATION_PLAN.md) describes the API and worker grants.
 
@@ -10,7 +10,9 @@ The deployed [Phase 2B migration](../../supabase/migrations/20261130000200_phase
 
 The deployed [Lead Intelligence migration](../../supabase/migrations/20261206010000_lead_intelligence.sql) adds one analysis per scoped job and one score revision per scored analysis. Composite foreign keys across analysis and lead IDs prevent evidence or scores from attaching to a different lead. Lead deletion is restricted while analysis history exists. The scoped worker can claim and complete analysis intents through private functions, and member-facing submission and history functions check active membership.
 
-The pending [evidence security migration](../../supabase/migrations/20261206010100_intelligence_evidence_security.sql) replaces table-wide read access with an explicit allowlist for safe signal columns. The pending [evidence publication migration](../../supabase/migrations/20261206010200_intelligence_evidence_publication.sql) adds private proposal, decision and approver records. Approval and rejection produce audit events. Only an approved decision or a valid worker completion can publish a new immutable score revision. See the [completion rollout](../development/LEAD_INTELLIGENCE.md#completion-rollout).
+The deployed [evidence security migration](../../supabase/migrations/20261206010100_intelligence_evidence_security.sql) restricts reads to safe signal columns. The deployed [evidence publication migration](../../supabase/migrations/20261206010200_intelligence_evidence_publication.sql) adds private proposal, decision and approver records. Approval and rejection produce audit events. A maintainer can publish immutable score revisions without a worker.
+
+The pending [manual-operation migration](../../supabase/migrations/20261207000100_intelligence_manual_operation.sql) closes authenticated automated submissions through the Intelligence and shared queue RPCs. See the [manual operation rollout](../development/LEAD_INTELLIGENCE.md#manual-operation-rollout).
 
 ```mermaid
 erDiagram
