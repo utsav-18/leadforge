@@ -22,7 +22,7 @@ const date = new Intl.DateTimeFormat("en-IN", {
 export default function OutreachPage({ searchParams }: Props) {
   return (
     <main className="grid gap-6">
-      <WorkspaceHeading title="Outreach">
+      <WorkspaceHeading title="Outreach" index>
         Draft, approve, and record manual contact.
       </WorkspaceHeading>
       <Suspense fallback={<LoadingWorkspace label="Loading outreach" />}>
