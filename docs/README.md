@@ -4,6 +4,7 @@ This index organizes project context, implementation plans and engineering conve
 
 ## Start with
 
+- [V1 release and handover](development/V1_RELEASE.md)
 - [Project context](../PROJECT_CONTEXT.md)
 - [Agent instructions](../AGENTS.md)
 - [Team ownership](../TEAM.md)

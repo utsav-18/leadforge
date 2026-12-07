@@ -137,6 +137,8 @@ Phase 2B and corrected Lead Discovery are deployed. Corrective PR #4 merged at `
 
 Module B merged in PR #6 at `357b60d`. Hosted Supabase records nine applied migrations through the evidence security and publication rollout. The [Module B runbook](docs/development/LEAD_INTELLIGENCE.md) records the manual workflow, maintainer approval and pending automated-enqueue shutdown. Worker hosting and public website analysis are deferred. Real AI providers, outreach delivery and demos remain future work.
 
+All three V1 modules are implemented and verified end to end on isolated local Supabase, including a full browser walkthrough from discovery to a won client. The [V1 release and handover](docs/development/V1_RELEASE.md) records the final status and the pending hosted rollout of `20261207000200_ai_outreach.sql`.
+
 ## Deferred possibilities
 
 - Deeper campaign analytics

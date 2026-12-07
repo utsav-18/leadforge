@@ -8,7 +8,7 @@ Open **Outreach**, find a lead, and generate an email or WhatsApp draft for one 
 2. Review the exact recipient, channel, and message, then approve the version.
 3. Use **Claim handoff**. One member owns the approved version. Only that owner can use **Copy approved message** or **Mark sent**. The server rechecks consent and suppression for each action. Send the copied text yourself from your email or WhatsApp app.
 4. Use **Mark sent** after sending. Repeated requests record a single outcome. If nothing was sent, the owner can explicitly release the handoff and give a reason. Another member can then claim it. An unresolved handoff blocks edits, regeneration and new claims. It stays with its owner until explicitly resolved.
-5. Add a follow-up date for review at 9 am IST. Record replies and opt-outs in Outreach. Replies stop lead reminders. Opt-outs block the recipient in the shared registry, revoke recorded consent, and clear the recipient's reminders. Update the lead's outcome through the existing CRM. The dashboard counts distinct replied leads and won leads with recorded outreach.
+5. Add a follow-up date for review at 9 am IST. Record replies and opt-outs in Outreach. Replies stop lead reminders. Opt-outs block the recipient in the shared registry, revoke recorded consent, and clear the recipient's reminders. Update the lead's outcome through the existing CRM. The Outreach page counts messages sent, distinct replied leads, and won leads with a recorded send.
 
 ### Uncertain outcomes and late opt-out
 
