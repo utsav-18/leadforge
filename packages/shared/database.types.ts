@@ -827,6 +827,30 @@ export type Database = {
         };
         Returns: string;
       };
+      outreach_action: {
+        Args: {
+          p_action: string;
+          p_draft: string;
+          p_due?: string;
+          p_note?: string;
+          p_version: number;
+        };
+        Returns: Json;
+      };
+      outreach_save_draft: {
+        Args: {
+          p_address: string;
+          p_body: string;
+          p_channel: string;
+          p_draft?: string;
+          p_evidence?: string[];
+          p_lead: string;
+          p_subject: string;
+          p_version?: number;
+        };
+        Returns: string;
+      };
+      outreach_workspace: { Args: { p_lead?: string }; Returns: Json };
       phase2_admit_lead: {
         Args: { p_business_id: string; p_campaign_id?: string };
         Returns: {

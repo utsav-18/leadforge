@@ -28,10 +28,10 @@ const modules = [
   {
     title: "AI Outreach",
     owner: "Utsav",
-    text: "Grounded drafts, human approval, suppression checks and follow-up reminders.",
+    text: "Draft and approve messages, then track manual contact and follow-ups.",
     icon: Send,
-    href: null,
-    status: "In development",
+    href: "/outreach",
+    status: "Manual",
   },
 ] as const;
 

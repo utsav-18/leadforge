@@ -17,12 +17,30 @@ function mockOutput(request: AiRequest): unknown {
           : "Available information does not support a service recommendation.",
         evidenceIds: request.input.evidence.map((evidence) => evidence.id),
       };
-    case "outreach.draft":
+    case "outreach.draft": {
+      const { businessName, channel, evidence, service, tone } = request.input;
+      const services = {
+        first_website: "planning a simple first website",
+        website_repair: "diagnosing and repairing website issues",
+        customer_experience: "improving the online customer experience",
+      } as const;
+      const offer =
+        service && evidence.length ? services[service] : "a small web or digital project";
+      const greeting = businessName ? `Hello ${businessName} team` : "Hello";
+      const question =
+        tone === "direct"
+          ? "Would a short call be useful?"
+          : "Would you be open to a brief conversation?";
+      const body = `${greeting}, we’re Naam Aur Daam, a small freelance team. We can help with ${offer}. ${question}`;
       return {
-        subject: "A conversation about your website",
-        body: "Hello, would you be open to discussing improvements to your website?",
-        evidenceIds: [],
+        subject:
+          service && evidence.length
+            ? `An offer to help with ${offer}`
+            : "A quick introduction from Naam Aur Daam",
+        body: channel === "email" ? `${body}\n\nNaam Aur Daam` : body,
+        evidenceIds: service ? evidence.map((item) => item.id) : [],
       };
+    }
   }
 }
 

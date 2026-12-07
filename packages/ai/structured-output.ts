@@ -3,7 +3,16 @@ import type { EvidenceRef } from "../shared/phase2/contracts";
 export type AiInput =
   | { operation: "discovery.keywords"; input: { niche: string; locations: string[] } }
   | { operation: "intelligence.opportunity"; input: { evidence: EvidenceRef[] } }
-  | { operation: "outreach.draft"; input: { evidence: EvidenceRef[]; tone: string } };
+  | {
+      operation: "outreach.draft";
+      input: {
+        evidence: EvidenceRef[];
+        tone: string;
+        channel?: "email" | "whatsapp";
+        businessName?: string;
+        service?: "first_website" | "website_repair" | "customer_experience";
+      };
+    };
 
 export type AiRequest = AiInput & { requestId: string; promptVersion: string };
 export type ProviderOptions = { signal?: AbortSignal };
