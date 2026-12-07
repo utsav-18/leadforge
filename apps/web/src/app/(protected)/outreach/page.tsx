@@ -154,11 +154,21 @@ async function OutreachWorkspace({ searchParams }: Props) {
                 <h3 className="font-semibold">{draft.business_name}</h3>
                 <p className="text-muted-foreground text-sm">
                   Version {draft.version} ·{" "}
-                  {draft.sent_at
-                    ? "Sent manually"
-                    : draft.approved_at
-                      ? "Approved"
-                      : "Awaiting approval"}
+                  {draft.handoff_state === "reconciled"
+                    ? draft.sent_at
+                      ? "Reconciled · user-reported send"
+                      : "Reconciled · no send"
+                    : draft.sent_at
+                      ? "Sent manually"
+                      : draft.handoff_state === "reconciliation_required"
+                        ? "Reconciliation required"
+                        : draft.handoff_state === "claimed"
+                          ? "Claimed"
+                          : draft.handoff_state === "released"
+                            ? "Released without sending"
+                            : draft.approved_at
+                              ? "Approved"
+                              : "Awaiting approval"}
                 </p>
               </div>
               {draft.sent_at && (
@@ -183,7 +193,7 @@ async function OutreachWorkspace({ searchParams }: Props) {
                   ))}
                 </ul>
               )}
-              <DraftActions draft={draft} />
+              <DraftActions key={draft.handoff_id ?? "unclaimed"} draft={draft} />
             </article>
           ))
         ) : (
@@ -205,6 +215,7 @@ async function OutreachWorkspace({ searchParams }: Props) {
                 {item.channel === "email" ? "Email" : "WhatsApp"} ·{" "}
                 {date.format(new Date(item.sent_at))} IST
                 {item.response && (item.response === "replied" ? " · Replied" : " · Opted out")}
+                {item.handoff_state === "reconciled" && " · Reconciled user-reported send"}
               </li>
             ))}
           </ul>

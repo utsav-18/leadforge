@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { actOnDraft, editDraft, generateDraft } from "./actions";
 import type { OutreachDraft } from "./data";
+import { handoffControls } from "./handoff";
 
 const field = "border-input bg-background w-full rounded-md border px-3 py-2";
 const initial = { message: "" };
@@ -96,12 +97,19 @@ function DraftEditor({ draft }: { draft: OutreachDraft }) {
 
 export function DraftActions({ draft }: { draft: OutreachDraft }) {
   const [state, action, pending] = useActionState<Awaited<ReturnType<typeof actOnDraft>>, FormData>(
-    actOnDraft.bind(null, draft.id, draft.version),
+    actOnDraft.bind(null, draft.id, draft.version, draft.handoff_id),
     initial,
   );
-  const [clipboard, setClipboard] = useState("");
-  const prepared = state.prepared;
-  const available = !draft.suppressed && draft.consent;
+  const [clipboard, setClipboard] = useState(initial);
+  const [copying, copy] = useTransition();
+  const { available, canClaim, unresolved, canSend, canResolve, canReconcile, terminal } =
+    handoffControls(draft);
+  const note = (
+    <label className="grid gap-1">
+      Resolution reason
+      <textarea className={field} name="note" required minLength={10} maxLength={500} rows={2} />
+    </label>
+  );
   const submit = (value: string, label: string) => (
     <Button type="submit" name="action" value={value} variant="outline" disabled={pending}>
       {label}
@@ -109,7 +117,7 @@ export function DraftActions({ draft }: { draft: OutreachDraft }) {
   );
   return (
     <div className="grid gap-3 text-sm">
-      {!draft.sent_at && (
+      {!terminal && (
         <>
           <div className="grid gap-1 rounded-md border p-3" aria-label="Saved message">
             <p className="break-all">
@@ -120,15 +128,25 @@ export function DraftActions({ draft }: { draft: OutreachDraft }) {
             )}
             <p className="break-words whitespace-pre-wrap">{draft.body}</p>
           </div>
-          <details>
-            <summary className="cursor-pointer">Edit draft</summary>
-            <p className="my-2">Save edits before approving the message shown above.</p>
-            <DraftEditor draft={draft} />
-          </details>
+          {canClaim && (
+            <details>
+              <summary className="cursor-pointer">Edit draft</summary>
+              <p className="my-2">Save edits before approving the message shown above.</p>
+              <DraftEditor draft={draft} />
+            </details>
+          )}
         </>
       )}
       {draft.suppressed && <p role="status">Recipient is on the do-not-contact list.</p>}
-      {!draft.consent && !draft.suppressed && !draft.sent_at && (
+      {unresolved && (
+        <p role="status">
+          {draft.owns_handoff
+            ? "You own this handoff."
+            : `Handoff owned by ${draft.handoff_owner ?? "another member"}.`}{" "}
+          Resolve it before editing or starting another handoff.
+        </p>
+      )}
+      {!draft.consent && !draft.suppressed && canClaim && (
         <form action={action} className="grid gap-2">
           <label className="grid gap-1">
             Consent basis
@@ -144,7 +162,7 @@ export function DraftActions({ draft }: { draft: OutreachDraft }) {
           <div>{submit("consent", "Record consent")}</div>
         </form>
       )}
-      {available && !draft.sent_at && !draft.approved_at && (
+      {available && canClaim && !draft.approved_at && (
         <form action={action} className="flex flex-wrap items-center gap-2">
           <label>
             <input type="checkbox" name="confirm" required /> I reviewed this exact message and
@@ -153,49 +171,55 @@ export function DraftActions({ draft }: { draft: OutreachDraft }) {
           {submit("approve", "Approve version")}
         </form>
       )}
-      {available && !draft.sent_at && draft.approved_at && (
-        <form action={action}>{submit("copy", "Prepare approved copy")}</form>
+      {available && canClaim && draft.approved_at && (
+        <form action={action}>{submit("claim", "Claim handoff")}</form>
       )}
-      {prepared && available && !draft.sent_at && (
+      {canSend && (
         <div className="grid gap-2 rounded-md border p-3">
           <p className="break-all">
-            Send manually to {prepared.address} using{" "}
-            {prepared.channel === "email" ? "email" : "WhatsApp"}.
+            Send manually to {draft.address} using{" "}
+            {draft.channel === "email" ? "email" : "WhatsApp"}.
           </p>
-          <textarea
-            aria-label="Approved message"
-            className={field}
-            readOnly
-            rows={5}
-            value={
-              prepared.channel === "email"
-                ? `Subject: ${prepared.subject}\n\n${prepared.body}`
-                : prepared.body
-            }
-          />
           <Button
             type="button"
             variant="outline"
             className="justify-self-start"
-            onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(
-                  prepared.channel === "email"
-                    ? `Subject: ${prepared.subject}\n\n${prepared.body}`
-                    : prepared.body,
+            disabled={pending || copying}
+            onClick={() =>
+              copy(async () => {
+                const form = new FormData();
+                form.set("action", "copy");
+                const result = await actOnDraft(
+                  draft.id,
+                  draft.version,
+                  draft.handoff_id,
+                  initial,
+                  form,
                 );
-                setClipboard("Copied to clipboard.");
-              } catch {
-                setClipboard("Select the approved text and copy it manually.");
-              }
-            }}
+                if (!result.prepared) {
+                  setClipboard({ message: result.message });
+                  return;
+                }
+                const { channel, subject, body } = result.prepared;
+                try {
+                  await navigator.clipboard.writeText(
+                    channel === "email" ? `Subject: ${subject}\n\n${body}` : body,
+                  );
+                  setClipboard({ message: "Copied to clipboard." });
+                } catch {
+                  setClipboard({
+                    message: "Allow browser clipboard access, then retry Copy approved message.",
+                  });
+                }
+              })
+            }
           >
             Copy approved message
           </Button>
-          {clipboard && <p role="status">{clipboard}</p>}
+          {clipboard.message && <p role="status">{clipboard.message}</p>}
         </div>
       )}
-      {available && draft.prepared_at && !draft.sent_at && (
+      {canSend && (
         <form action={action} className="flex flex-wrap items-center gap-2">
           <label>
             <input type="checkbox" name="confirm" required /> I sent this message outside LeadForge
@@ -203,10 +227,43 @@ export function DraftActions({ draft }: { draft: OutreachDraft }) {
           {submit("sent", "Mark sent")}
         </form>
       )}
+      {canResolve && (
+        <details>
+          <summary className="cursor-pointer">Resolve handoff</summary>
+          <form action={action} className="mt-2 grid gap-2">
+            {note}
+            <label>
+              <input type="checkbox" name="confirm" /> I confirm nothing was sent
+            </label>
+            <div className="flex flex-wrap gap-2">
+              {submit("release", "Release without sending")}
+              {submit("uncertain", "Report uncertain outcome")}
+            </div>
+          </form>
+        </details>
+      )}
+      {canReconcile && (
+        <form action={action} className="grid gap-2 rounded-md border p-3">
+          <p>Reconciliation records past activity. Sending remains unavailable.</p>
+          {note}
+          <label className="grid gap-1">
+            Reported send time (IST)
+            <input className={field} type="datetime-local" step="1" name="reported_at" />
+          </label>
+          <label>
+            <input type="checkbox" name="confirm" required /> I verified this outcome outside
+            LeadForge
+          </label>
+          <div className="flex flex-wrap gap-2">
+            {submit("reconcile_sent", "Record historical send")}
+            {submit("reconcile_unsent", "Reconcile without a send")}
+          </div>
+        </form>
+      )}
       {draft.sent_at && !draft.response && (
         <form action={action}>{submit("replied", "Record reply")}</form>
       )}
-      {available && draft.sent_at && !draft.response && (
+      {available && draft.handoff_state === "sent" && !draft.response && (
         <div className="flex flex-wrap items-end gap-2">
           <form action={action} className="flex flex-wrap items-end gap-2">
             <label className="grid gap-1">

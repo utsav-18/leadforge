@@ -832,7 +832,9 @@ export type Database = {
           p_action: string;
           p_draft: string;
           p_due?: string;
+          p_handoff?: string;
           p_note?: string;
+          p_reported_at?: string;
           p_version: number;
         };
         Returns: Json;
