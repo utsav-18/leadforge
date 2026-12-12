@@ -40,37 +40,42 @@ export function parseOsmDataset(value: unknown): OsmDataset {
     input.records.length > 250_000
   )
     throw new Error("Invalid OSM dataset metadata");
-  const records = input.records.map((record) => {
-    if (!record || typeof record !== "object") throw new Error("Invalid OSM record");
-    const item = record as Record<string, unknown>;
-    const candidate = discoveryCandidate.parse({
-      source: item.source,
-      externalId: item.externalId,
-      name: item.name,
-      observedAt: item.observedAt,
-      ...(item.city !== undefined ? { city: item.city } : {}),
-      ...(item.category !== undefined ? { category: item.category } : {}),
-      ...(item.industryKey !== undefined ? { industryKey: item.industryKey } : {}),
-      ...(item.website !== undefined ? { website: item.website } : {}),
-    });
-    const sourceRef = item.sourceRef;
-    const provenance = item.provenance;
-    if (
-      candidate.source !== "osm" ||
-      !validUrl(sourceRef) ||
-      typeof provenance !== "string" ||
-      provenance.trim().length === 0 ||
-      (item.phone !== undefined &&
-        (typeof item.phone !== "string" || !/^\+[1-9]\d{1,14}$/.test(item.phone)))
-    )
-      throw new Error("Invalid OSM record provenance or contact");
-    return {
-      ...candidate,
-      ...(typeof item.phone === "string" ? { phone: item.phone } : {}),
-      sourceRef,
-      provenance: provenance.trim(),
-    };
-  });
+  const records: OsmDatasetRecord[] = [];
+  for (const record of input.records) {
+    if (!record || typeof record !== "object") continue;
+    try {
+      const item = record as Record<string, unknown>;
+      const candidate = discoveryCandidate.parse({
+        source: item.source,
+        externalId: item.externalId,
+        name: item.name,
+        observedAt: item.observedAt,
+        ...(item.city !== undefined ? { city: item.city } : {}),
+        ...(item.category !== undefined ? { category: item.category } : {}),
+        ...(item.industryKey !== undefined ? { industryKey: item.industryKey } : {}),
+        ...(item.website !== undefined ? { website: item.website } : {}),
+      });
+      const sourceRef = item.sourceRef;
+      const provenance = item.provenance;
+      if (
+        candidate.source !== "osm" ||
+        !validUrl(sourceRef) ||
+        typeof provenance !== "string" ||
+        provenance.trim().length === 0 ||
+        (item.phone !== undefined &&
+          (typeof item.phone !== "string" || !/^\+[1-9]\d{1,14}$/.test(item.phone)))
+      )
+        continue;
+      records.push({
+        ...candidate,
+        ...(typeof item.phone === "string" ? { phone: item.phone } : {}),
+        sourceRef,
+        provenance: provenance.trim(),
+      });
+    } catch {
+      // Regional extracts can contain unnamed or incomplete map objects; they are not businesses.
+    }
+  }
   return {
     format: "leadforge-osm-v1",
     generatedAt: input.generatedAt,
