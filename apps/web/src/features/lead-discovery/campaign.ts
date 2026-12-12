@@ -46,6 +46,7 @@ export function isCampaignConfigEditable(status: CampaignStatus): boolean {
 export const discoverySources = [
   { key: "fixture", label: "Synthetic fixtures" },
   { key: "csv", label: "Reviewed CSV import" },
+  { key: "osm", label: "OpenStreetMap regional dataset" },
 ] as const;
 
 export const industries = [

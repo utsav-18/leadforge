@@ -78,6 +78,7 @@ export async function executeRun(
           targetLocations: config.targetLocations,
           maximumLeads: config.maximumLeads,
           keywords: run.keywords,
+          category: config.niche,
         },
         { signal: AbortSignal.timeout(providerTimeoutMs) },
       );

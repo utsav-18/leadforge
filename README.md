@@ -35,7 +35,7 @@ Automation reduces repetitive work; team members remain responsible for outreach
 - **Backend:** Next.js Route Handlers and a separate Node.js worker when required
 - **Data:** Supabase, PostgreSQL, Supabase Auth and Storage
 - **Jobs:** Trigger.dev, Inngest or BullMQ with Redis; final selection is open
-- **Discovery:** Apify actors, official APIs and permitted Playwright automation
+- **Discovery:** synthetic fixtures, reviewed CSV import and local OpenStreetMap regional extracts
 - **AI:** OpenAI or Claude through a central validated service layer
 - **Outreach:** Gmail API and official Meta WhatsApp Cloud API
 - **Hosting:** Vercel; worker host to be selected if a worker is required
