@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   createOsmDiscoveryProvider,
+  parseOsmDataset,
   type OsmDatasetRecord,
 } from "../../../../../../packages/integrations/phase2/osm";
 
@@ -37,6 +38,19 @@ const records: OsmDatasetRecord[] = [
 ];
 
 describe("OSM discovery provider", () => {
+  it("skips unnamed extract objects while retaining valid provenance", () => {
+    const dataset = parseOsmDataset({
+      format: "leadforge-osm-v1",
+      generatedAt: observedAt,
+      attribution: "© OpenStreetMap contributors",
+      license: "ODbL-1.0",
+      source: "osm",
+      records: [{ ...records[0], name: "" }, records[0]],
+    });
+    expect(dataset.records).toHaveLength(1);
+    expect(dataset.records[0]?.provenance).toContain("ODbL");
+  });
+
   it("filters by city/category and deduplicates source IDs", async () => {
     const provider = createOsmDiscoveryProvider(records);
     await expect(
