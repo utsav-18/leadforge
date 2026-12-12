@@ -18,7 +18,7 @@ import { fieldClass, primaryButtonClass } from "./styles";
 
 const maxKeywords = 10;
 
-type Props = { campaign: Pick<CampaignSummary, "id" | "status" | "updatedAt"> };
+type Props = { campaign: Pick<CampaignSummary, "id" | "status" | "updatedAt" | "discoverySource"> };
 
 export function KeywordEditor({ campaign }: Props) {
   const router = useRouter();
@@ -28,6 +28,8 @@ export function KeywordEditor({ campaign }: Props) {
   const [pending, setPending] = useState<"suggest" | "run" | null>(null);
   const [error, setError] = useState("");
   const [lastRun, setLastRun] = useState<RunSummary | null>(null);
+  const [hasPhone, setHasPhone] = useState(false);
+  const [hasWebsite, setHasWebsite] = useState(false);
   const attempt = useRef<{ payload: string; key: string } | null>(null);
   const active = campaign.status === "active";
 
@@ -46,7 +48,8 @@ export function KeywordEditor({ campaign }: Props) {
 
   function add() {
     const keyword = draft.trim().replace(/\s+/g, " ").slice(0, 120);
-    if (!keyword || keywords.length >= maxKeywords) return;
+    const reservedFilters = Number(hasPhone) + Number(hasWebsite);
+    if (!keyword || keywords.length >= maxKeywords - reservedFilters) return;
     if (!keywords.some((existing) => existing.toLowerCase() === keyword.toLowerCase())) {
       setKeywords([...keywords, keyword]);
     }
@@ -56,7 +59,14 @@ export function KeywordEditor({ campaign }: Props) {
   async function run() {
     setError("");
     setLastRun(null);
-    const input = { keywords, expectedUpdatedAt: campaign.updatedAt };
+    const input = {
+      keywords: [
+        ...keywords,
+        ...(hasPhone ? ["has_phone"] : []),
+        ...(hasWebsite ? ["has_website"] : []),
+      ],
+      expectedUpdatedAt: campaign.updatedAt,
+    };
     const payload = JSON.stringify(input);
     if (attempt.current?.payload !== payload) {
       attempt.current = { payload, key: newIdempotencyKey() };
@@ -119,6 +129,34 @@ export function KeywordEditor({ campaign }: Props) {
         <p className="text-muted-foreground text-sm">No keywords selected yet.</p>
       )}
 
+      {campaign.discoverySource === "osm" && (
+        <fieldset className="border-border grid gap-2 rounded-lg border p-3 text-sm">
+          <legend className="px-1 font-medium">OSM contact filters</legend>
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={hasPhone}
+              disabled={!hasPhone && keywords.length >= maxKeywords - 1}
+              onChange={(event) => setHasPhone(event.target.checked)}
+            />
+            Only businesses with a listed phone number
+          </label>
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={hasWebsite}
+              disabled={!hasWebsite && keywords.length >= maxKeywords - 1}
+              onChange={(event) => setHasWebsite(event.target.checked)}
+            />
+            Only businesses with a listed website
+          </label>
+          <p className="text-muted-foreground text-xs">
+            A missing OSM website tag is unknown; it is never treated as proof that no website
+            exists.
+          </p>
+        </fieldset>
+      )}
+
       <form
         className="flex flex-wrap gap-2"
         onSubmit={(event) => {
@@ -137,7 +175,11 @@ export function KeywordEditor({ campaign }: Props) {
           placeholder="Add a keyword"
           className={`${fieldClass} min-w-0 flex-1`}
         />
-        <Button type="submit" variant="outline" disabled={keywords.length >= maxKeywords}>
+        <Button
+          type="submit"
+          variant="outline"
+          disabled={keywords.length >= maxKeywords - Number(hasPhone) - Number(hasWebsite)}
+        >
           Add
         </Button>
       </form>

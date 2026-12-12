@@ -6,6 +6,9 @@ export type DiscoveryRequest = Pick<
   "targetLocations" | "maximumLeads" | "industryKey"
 > & {
   keywords: string[];
+  /** Optional source-specific category and contact-availability filters. */
+  category?: string;
+  filters?: { hasPhone?: boolean; hasWebsite?: boolean };
 };
 
 export interface DiscoveryProvider {
@@ -35,6 +38,7 @@ export function createMockDiscoveryProvider(
             !!candidate.city &&
             locations.has(candidate.city.toLowerCase()) &&
             candidate.industryKey === request.industryKey &&
+            (!request.category || businessText.includes(request.category.toLowerCase())) &&
             (keywords.length === 0 || keywords.some((keyword) => businessText.includes(keyword)))
           );
         })

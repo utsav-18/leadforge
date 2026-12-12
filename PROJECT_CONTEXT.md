@@ -61,6 +61,11 @@ Centralised hosted-first development is approved for the shared Supabase project
 
 Use synthetic fixtures, mock AI and fake outreach delivery.
 
+LeadForge V2 real discovery uses normalized OpenStreetMap regional extracts processed locally. Keep
+PBF files and generated datasets outside Git, retain ODbL attribution and source IDs, and never use a
+missing website tag as proof that a business has no website. Public Overpass and paid discovery APIs
+are not runtime dependencies.
+
 ## Planned architecture
 
 - Next.js web application and Route Handlers

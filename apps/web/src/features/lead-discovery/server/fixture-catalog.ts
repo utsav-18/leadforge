@@ -1,5 +1,6 @@
 import type { DiscoveryCandidate } from "../../../../../../packages/shared/phase2/contracts";
 import { createMockDiscoveryProvider } from "../../../../../../packages/integrations/phase2/discovery";
+import { getOsmDiscoveryProvider } from "./osm-provider";
 
 const observedAt = "2026-12-01T00:00:00Z";
 
@@ -60,6 +61,7 @@ export const fixtureCatalog: readonly DiscoveryCandidate[] = [
 ];
 
 export function getDiscoveryProvider(source: string) {
-  // Real providers are added here only after their ADR and source-rights review.
-  return source === "fixture" ? createMockDiscoveryProvider(fixtureCatalog) : null;
+  if (source === "fixture") return createMockDiscoveryProvider(fixtureCatalog);
+  if (source === "osm") return getOsmDiscoveryProvider();
+  return null;
 }
